@@ -2152,7 +2152,7 @@ html[lang=ar] .pfw-i{font-family:"Tajawal","El Messiri",sans-serif!important;fon
 /* CardSwap (react-bits) styles, as given */
 .card-swap{--swap-tile:linear-gradient(180deg,#3a3644 0%,#27242f 100%);--swap-tile-edge:rgba(255,255,255,.07);--swap-tile-highlight:rgba(255,255,255,.12);--swap-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 10px 24px -12px rgba(0,0,0,.55);--swap-media-edge:rgba(255,255,255,.06);--swap-ink:#f4f4f5;--swap-badge:rgba(255,255,255,.08);--swap-shade:#100e15;--swap-radius:18px;position:relative;width:100%;height:100%;outline:none;-webkit-tap-highlight-color:transparent}
 .card-swap-stage{position:absolute;top:50%;left:50%;width:var(--swap-stage-w);height:var(--swap-stage-h);perspective:900px;transform:translate(-50%,-50%);pointer-events:none}
-.card-swap-slot{position:absolute;top:var(--swap-oy);left:var(--swap-ox);width:var(--swap-w);height:var(--swap-h);margin:calc(var(--swap-h) / -2) 0 0 calc(var(--swap-w) / -2);border-radius:var(--swap-radius);overflow:hidden;isolation:isolate;box-shadow:var(--swap-shadow);pointer-events:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card-swap-slot{position:absolute;top:var(--swap-oy);left:var(--swap-ox);width:var(--swap-w);height:var(--swap-h);margin:calc(var(--swap-h) / -2) 0 0 calc(var(--swap-w) / -2);border-radius:var(--swap-radius);overflow:hidden;isolation:isolate;box-shadow:var(--swap-shadow);pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .card-swap:focus-visible .card-swap-slot[data-front]{outline:2px solid var(--swap-ink);outline-offset:3px}
 .card-swap-shade{position:absolute;inset:0;z-index:3;border-radius:inherit;background:var(--swap-shade);opacity:0;pointer-events:none}
 .card-swap-card{position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:inherit;overflow:hidden;isolation:isolate;background:var(--swap-tile);color:var(--swap-ink)}
@@ -3587,6 +3587,7 @@ return { create };
     root.addEventListener("pointermove", onMove); root.addEventListener("pointerleave", onLeave); root.addEventListener("pointerdown", onDown);
     root.addEventListener("pointerup", onUp); root.addEventListener("pointercancel", onUp); root.addEventListener("click", onClick); root.addEventListener("keydown", onKey);
     root.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    root.addEventListener("touchmove", function (e) { if (slotOf(e) && e.cancelable) e.preventDefault(); }, { passive: false });
     document.addEventListener("visibilitychange", onVis);
     var now = performance.now();
     if (SWAP.intro && !reduce) { deck.forEach(function (c) { c.from = 0; c.hold = now + c.pos * 70 / SWAP.speed; }); if (stage.animate) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); }
@@ -4164,11 +4165,12 @@ return { create };
     var t0 = e.touches[0]; tx = t0.clientX; ty = t0.clientY;
     tMode = (drawerOpen() || (document.getElementById("pmodal") && document.getElementById("pmodal").classList.contains("open"))) ? 0 : 1;
     if (e.touches.length > 1 || cardsScroll(e.target)) tMode = 0;
+    // a finger that starts on a section card only moves the cards; the page scrolls from the space around them
+    if (e.target.closest && e.target.closest(".card-swap-slot")) tMode = 0;
   }, { passive: true });
   window.addEventListener("touchmove", function (e) {
     if (!tMode) return; var t0 = e.touches[0], dy = t0.clientY - ty, dx = t0.clientX - tx, vert = Math.abs(dy) > Math.abs(dx);
     if (e.touches.length > 1) { tMode = 0; return; }
-    if (Math.abs(dx) > 9 && !vert && e.target.closest && e.target.closest(".card-swap-slot")) { tMode = 0; return; }
     // a sideways drag on the bottle turns it, so that finger never changes the page
     if (Math.abs(dx) > 9 && !vert && e.target.classList && e.target.classList.contains("pc-gl")) { tMode = 0; return; }
     if (vert && e.cancelable) e.preventDefault();
