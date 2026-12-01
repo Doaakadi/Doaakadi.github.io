@@ -2256,7 +2256,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.142</div>
+<div class="ver" aria-hidden="true">V.143</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3532,11 +3532,11 @@ return { create };
       var dx = (e.clientX - d.startX) / st.scale, dy = (e.clientY - d.startY) / st.scale, c = deck[d.index];
       if (!d.active) {
         if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 5) return;
-        d.active = true; st.dragged = true; c.phase = "drag"; c.v = { x: 0, y: 0, z: 0, r: 0, p: 0 };
+        d.active = true; st.dragged = true; d.ox = c.x - slot(0).x; d.oy = c.y - slot(0).y; c.phase = "drag"; c.v = { x: 0, y: 0, z: 0, r: 0, p: 0 };
         try { root.setPointerCapture(e.pointerId); } catch (er) {}
         root.style.cursor = "grabbing"; root.classList.add("dragging");
       }
-      var base = slot(0); c.x = base.x + dx; c.y = base.y + dy; c.z = base.z; c.r = clampN(dx * 0.035, -9, 9); c.p = 0;
+      var base = slot(0); c.x = base.x + d.ox + dx; c.y = base.y + d.oy + dy; c.z = base.z; c.r = clampN(dx * 0.035, -9, 9); c.p = 0;
       var time = performance.now(); d.samples.push({ x: c.x, y: c.y, t: time });
       while (d.samples.length > 2 && time - d.samples[0].t > 90) d.samples.shift();
       var next = deck[st.order[1]]; if (next && next.phase === "rest") next.nudge = -0.22 * clampN(Math.hypot(dx, dy) / (Math.min(s.width, s.height) * 0.3), 0, 1);
@@ -4130,17 +4130,22 @@ return { create };
     if (document.fonts && document.fonts.ready) ready.push(document.fonts.ready);
     Promise.all(ready).then(finish); setTimeout(finish, 7000);
   })();
-  // ---- paging: one scroll / swipe / key = exactly one screen, input locked until it has fully arrived ----
+  // ---- paging: one scroll / swipe / key = one screen. A new one can redirect the page while it is still moving ----
+  var glideT = 0, glideEnd = 0, lastStep = -1e4;
+  function glide(n) {
+    var now = performance.now(); root.classList.toggle("redirect", now < glideEnd);
+    idx = n; lastStep = now; glideEnd = now + (reduce ? 60 : 850);
+    root.classList.add("moving"); root.style.setProperty("--i", n); sync();
+    clearTimeout(glideT); glideT = setTimeout(function () { root.classList.remove("moving", "redirect"); }, reduce ? 60 : 980);
+  }
   function go(dir) {
-    if (gliding) return; 
+    if (gliding || performance.now() - lastStep < 260) return;   // "gliding" = the logo loader is up
     var n = Math.max(0, Math.min(panels.length - 1, idx + dir)); if (n === idx) return;
-    gliding = true; idx = n; root.classList.add("moving"); root.style.setProperty("--i", n); sync();
-    setTimeout(function () { root.classList.remove("moving"); gliding = false; }, reduce ? 60 : 980);
+    glide(n);
   }
   function warpTo(el) {
-    var i = panels.indexOf(el); if (i < 0 || gliding) return; if (i === idx) return;
-    gliding = true; idx = i; root.classList.add("moving"); root.style.setProperty("--i", i); sync();
-    setTimeout(function () { root.classList.remove("moving"); gliding = false; }, reduce ? 60 : 980);
+    var i = panels.indexOf(el); if (i < 0 || gliding || i === idx) return;
+    glide(i);
   }
   var drawerOpen = function () { return ovl(); };
   // the floating cards scroll on their own when there are more than fit
@@ -4156,6 +4161,7 @@ return { create };
   window.addEventListener("keydown", function (e) {
     if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || "") || gliding || ovl()) return;
     var k = e.key;
+    if (e.repeat && performance.now() < glideEnd) { e.preventDefault(); return; }   // a held key must not race through the pages
     if (k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) { e.preventDefault(); go(1); }
     else if (k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) { e.preventDefault(); go(-1); }
     else if (k === "Home") { e.preventDefault(); go(-idx); } else if (k === "End") { e.preventDefault(); go(panels.length - 1 - idx); }
@@ -5263,7 +5269,8 @@ return { create };
   function open(v) { ov.classList.add("open"); if (v) v(); }
   function close() { ov.classList.remove("open"); setTimeout(function () { if (!ov.classList.contains("open")) ov.classList.remove("chatfull"); }, 400); setBack(null); pend = null; clearInterval(poll); }
   $(".ax", ov).addEventListener("click", close);
-  ov.addEventListener("pointerdown", function (e) { if (e.target === ov) close(); });
+  var outside = false; ov.addEventListener("pointerdown", function (e) { outside = e.target === ov; });
+  ov.addEventListener("click", function (e) { if (outside && e.target === ov) close(); outside = false; });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   var logoSrc = (document.getElementById("logoImg") || {}).src || "";
 
@@ -7488,6 +7495,125 @@ html.gsap-on .s2-band.in .card{animation:none!important}
   /* a drag must not also press the button it started on */
   window.addEventListener("click", function (e) { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener("dragstart", function (e) { if (el) e.preventDefault(); }, true);
+})();
+</script>
+<style id="dk-design">
+/* ===================== design rules ===================== */
+
+/* ---- 1. optical center: centred things sit a little above the true middle, where the eye reads it as centred ---- */
+.aov:not(.chatfull){grid-template-rows:minmax(0,5fr) auto minmax(0,7fr);grid-template-columns:minmax(0,1fr);justify-items:center;align-content:stretch}
+.aov:not(.chatfull)>.abox{grid-row:2}
+.pmodal{grid-template-rows:minmax(0,5fr) auto minmax(0,7fr);grid-template-columns:minmax(0,1fr);justify-items:center;align-content:stretch}
+.pmodal>.pcard{grid-row:2}
+.pwarn{flex-direction:column;justify-content:flex-start}
+.pwarn::before,.pwarn::after{content:"";min-height:0;flex:5 1 0}
+.pwarn::after{flex-grow:7}
+.pwarn>.pwb{flex:0 0 auto}
+#gifts .card.plaincard{padding-bottom:calc(14px + 4.5vh)!important}
+@media (min-width:701px){ #gifts .card.plaincard{padding-bottom:calc(14px + 2.8vh)!important} }
+@media (min-width:701px){ #promise.showcase .mh{translate:-50% calc(-50% - 2.5vh)} }
+@media (max-width:700px) and (orientation:portrait){ #promise.showcase .wrap{translate:0 -9vh} }
+@media (min-width:701px) and (max-height:700px){ #home .wrap{translate:0 -5vh} }
+
+/* ---- 2. safe area: nothing sits under the notch, the rounded corners or the home bar ---- */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+header.top{left:max(clamp(10px,2vw,28px),var(--sal))!important;right:max(clamp(10px,2vw,28px),var(--sar))!important}
+.ver{bottom:calc(3px + var(--sab))}
+.dots-nav{margin-inline-end:max(var(--sal),var(--sar))}
+.aov:not(.chatfull){padding:max(16px,var(--sat)) max(16px,var(--sar)) max(16px,var(--sab)) max(16px,var(--sal))!important}
+.aov:not(.chatfull) .abox{max-height:calc(100vh - 32px);max-height:calc(100dvh - max(16px,var(--sat)) - max(16px,var(--sab)))!important}
+.pwarn{padding:max(18px,var(--sat)) max(18px,var(--sar)) max(18px,var(--sab)) max(18px,var(--sal))}
+.pwarn>.pwb{max-height:100%;overflow-y:auto}
+.pmodal{padding:max(18px,var(--sat)) max(18px,var(--sar)) max(18px,var(--sab)) max(18px,var(--sal))!important}
+.pmodal>.pcard{max-height:calc(var(--VH,100vh) - max(18px,var(--sat)) - max(18px,var(--sab)))!important}
+@media (max-width:700px){ .pmodal{padding:max(10px,var(--sat)) max(10px,var(--sar)) max(10px,var(--sab)) max(10px,var(--sal))!important}
+  .pmodal>.pcard{max-height:calc(var(--VH,100vh) - max(12px,var(--sat)) - max(12px,var(--sab)))!important} }
+#spAsk{padding:max(24px,var(--sat)) max(24px,var(--sar)) max(24px,var(--sab)) max(24px,var(--sal))}
+#spAsk.on{flex-direction:column;justify-content:flex-start}
+#spAsk::before,#spAsk::after{content:"";min-height:0;flex:5 1 0}
+#spAsk::after{flex-grow:7}
+#spAsk>.spa-card{flex:0 0 auto}
+.opage .op-top{padding-left:max(clamp(16px,4vw,48px),var(--sal));padding-right:max(clamp(16px,4vw,48px),var(--sar))}
+.opage .op-body{padding-bottom:calc(60px + var(--sab));padding-left:max(clamp(16px,4vw,48px),var(--sal));padding-right:max(clamp(16px,4vw,48px),var(--sar))}
+.aov.chatfull .abox .chat{padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}
+.aov.chatfull .chin{padding-left:max(12px,var(--sal));padding-right:max(12px,var(--sar))}
+.aov.chatfull .aback{margin-inline:var(--sal) var(--sar)}
+.aov.chatfull .ax{margin-inline:var(--sal) var(--sar)}
+/* phone held sideways: keep the page content out from under the notch */
+@media (orientation:landscape) and (pointer:coarse){ html.pager main .panel>.wrap{margin-left:var(--sal);margin-right:var(--sar);max-width:calc(100% - var(--sal) - var(--sar))} }
+
+/* ---- 3. touch targets: every small button can be tapped on at least 44 x 44, without looking any bigger ---- */
+header.top .brand,header.top .pill,#copyNum,#igMain,.card .add,.card .heart,#fdrawer .add,.drawer header .x,.drawer .rm,#opBack,#opage [data-q],#opage .oi-rm,#pcard .heart,#pcard .add,.sp-back,.sp-again,.abox .alink,.tyrow .gooey-nav__link{position:relative}
+header.top .brand::after,header.top .pill::after,#copyNum::after,#igMain::after,.card .add::after,.card .heart::after,#fdrawer .add::after,.drawer header .x::after,.drawer .rm::after,#opBack::after,#opage [data-q]::after,#opage .oi-rm::after,#pcard .heart::after,#pcard .add::after,.spbtn::after,.spa-x::after,.sp-back::after,.sp-again::after,.abox .ax::after,.abox .aback::after,#pcard>.pc-x::after,.abox .alink::after,.tyrow .gooey-nav__link::after{
+  content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:44px;min-height:44px;transform:translate(-50%,-50%);background:transparent;border:0;border-radius:0;opacity:1;box-shadow:none;animation:none}
+.abox .alink{margin-block:6px}
+#contact #igMain{margin-top:10px}
+#copyNum::after,#igMain::after{min-height:50px!important}
+/* the page dots are thin: each one gets a wide area, spaced so two never overlap */
+.dots-nav{gap:16px}
+.dots-nav button{position:relative}
+.dots-nav button::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:calc(100% + 16px);transform:translate(-50%,-50%)}
+
+/* ---- 5. line length: text never runs so wide that the eye loses its place ---- */
+main p,.drawer p,.opage p,.abox p,.pwb p,#pcard p,#spAsk p{max-width:65ch;text-wrap:pretty}
+.abox p,.pwb p,#spAsk p{margin-inline:auto}
+main h2,main h3,.abox h3,#pcard h2,#pcard h3{text-wrap:balance}
+.aov.chatfull .ab{width:100%;max-width:760px;margin-inline:auto}
+.aov.chatfull .abox .chat .cm:not(.pc) span{max-width:min(78%,56ch);overflow-wrap:anywhere}
+
+/* ---- 4. origin-aware: windows grow out of the thing you tapped and go back into it (the point is set by the script below) ---- */
+.pcard{transform:scale(.82);transition:transform .5s cubic-bezier(.2,.9,.25,1.08),opacity .3s}
+.pmodal.open .pcard{transform:none}
+.aov:not(.chatfull):not(.open) .abox{transform:scale(.84);transition:opacity .18s ease,transform .24s ease}
+.aov:not(.chatfull).open .abox{transition:opacity .18s ease,transform .34s cubic-bezier(.2,.9,.25,1.06)}
+.pwarn .pwb{transform:scale(.84);transition:transform .38s cubic-bezier(.2,.9,.25,1.08)}
+.pwarn.on .pwb{transform:none}
+.opage{transform:scale(.94)}
+.opage.open{transform:none}
+
+/* ---- 6. interruptible: a window that is closing never blocks your next tap, and a page change can be redirected ---- */
+.pmodal:not(.open),.pmodal:not(.open) *,.aov:not(.open),.aov:not(.open) *,.opage:not(.open),.opage:not(.open) *{pointer-events:none!important}
+html.pager.redirect main{transition-timing-function:cubic-bezier(.22,.7,.2,1)}
+
+@media (prefers-reduced-motion:reduce){ .pcard,.aov .abox,.aov:not(.chatfull):not(.open) .abox,.pwarn .pwb,.opage{transform:none!important} }
+</style>
+<script>
+/* origin-aware windows: remember what was tapped, then make the window grow from that spot */
+(function () {
+  var from = null;
+  document.addEventListener("pointerdown", function (e) { from = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+  document.addEventListener("keydown", function (e) {
+    var a = document.activeElement;
+    if ((e.key !== "Enter" && e.key !== " ") || !a || a === document.body) return;
+    var r = a.getBoundingClientRect(); from = { x: r.left + r.width / 2, y: r.top + r.height / 2, t: Date.now() };
+  }, true);
+  function aim(box, host) {
+    if (!box) return;
+    if (!from || Date.now() - from.t > 2500) { box.style.transformOrigin = "50% 50%"; return; }
+    var x = 0, y = 0;
+    if (box !== host) {
+      /* layout position (offset*), so the shrink that is running right now does not disturb the maths */
+      var hr = host.getBoundingClientRect(); x = hr.left - host.scrollLeft; y = hr.top - host.scrollTop;
+      for (var n = box; n && n !== host; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    }
+    box.style.transformOrigin = Math.round(from.x - x) + "px " + Math.round(from.y - y) + "px";
+  }
+  function onOpen(host, pick) {
+    if (!host) return;
+    var was = host.classList.contains("open");
+    new MutationObserver(function () {
+      var is = host.classList.contains("open");
+      if (is && !was) aim(pick(), host);
+      was = is;
+    }).observe(host, { attributes: true, attributeFilter: ["class"] });
+  }
+  var modal = document.getElementById("pmodal"), order = document.getElementById("opage");
+  onOpen(modal, function () { return document.getElementById("pcard"); });
+  onOpen(order, function () { return order; });
+  Array.prototype.forEach.call(document.querySelectorAll(".aov"), function (ov) { onOpen(ov, function () { return ov.querySelector(".abox"); }); });
+  new MutationObserver(function (list) {
+    list.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.classList.contains("pwarn")) aim(n.querySelector(".pwb"), n); }); });
+  }).observe(document.body, { childList: true });
 })();
 </script>
 </body>
