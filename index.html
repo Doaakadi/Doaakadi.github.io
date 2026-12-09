@@ -2263,7 +2263,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.151</div>
+<div class="ver" aria-hidden="true">V.152</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -5286,13 +5286,14 @@ return { create };
     }).observe(ab, { childList: true });
   })();
   bk.addEventListener("click", function () { if (bkFn) bkFn(); });
-  function setBack(fn) { ov.classList.remove("chatfull"); bkFn = fn; bk.classList.toggle("show", !!fn); }
+  function setBack(fn) { ov.classList.remove("chatfull"); ov.classList.remove("locked"); bkFn = fn; bk.classList.toggle("show", !!fn); }
   function open(v) { ov.classList.add("open"); if (v) v(); }
-  function close() { ov.classList.remove("open"); setTimeout(function () { if (!ov.classList.contains("open")) ov.classList.remove("chatfull"); }, 400); setBack(null); pend = null; clearInterval(poll); }
-  $(".ax", ov).addEventListener("click", close);
+  function close() { ov.classList.remove("open"); ov.classList.remove("locked"); setTimeout(function () { if (!ov.classList.contains("open")) ov.classList.remove("chatfull"); }, 400); setBack(null); pend = null; clearInterval(poll); }
+  function uiClose() { if (ov.classList.contains("locked")) return; close(); }
+  $(".ax", ov).addEventListener("click", uiClose);
   var outside = false; ov.addEventListener("pointerdown", function (e) { outside = e.target === ov; });
-  ov.addEventListener("click", function (e) { if (outside && e.target === ov) close(); outside = false; });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  ov.addEventListener("click", function (e) { if (outside && e.target === ov) uiClose(); outside = false; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") uiClose(); });
   var logoSrc = (document.getElementById("logoImg") || {}).src || "";
 
   function normPhone(v) { var d = String(v || "").replace(/[\s\-+()]/g, "").replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }); if (/^20/.test(d)) d = "0" + d.slice(2); return /^01[0125]\d{8}$/.test(d) ? d : ""; }
@@ -5578,8 +5579,10 @@ return { create };
     close(); refresh();
     if (isNew) welcome();
     loadProfile().then(function () {
-      if (phone && !P.phone) patchProfile({ phone: phone }).catch(function () {});
+      var pp = (phone && !P.phone) ? patchProfile({ phone: phone }).catch(function () {}) : Promise.resolve();
       mergeIn(); refresh(); checkUnread();
+      /* the phone number and the location are required: ask for them now (a new account waits for the welcome to finish) */
+      pp.then(function () { if (!needDetails()) return; setTimeout(function () { if (sess && needDetails()) open(function () { viewDetails(null, null, true); }); }, isNew ? 7400 : 600); });
     }).catch(function () { P = P || { cart: {}, fav: {} }; refresh(); });
   }
   function signOut() {
@@ -5602,18 +5605,42 @@ return { create };
     setTimeout(function () { w.classList.remove("on"); setTimeout(function () { w.remove(); }, 1100); }, 6800);
   }
 
-  /* ---- delivery details (phone required, location optional) ---- */
-  function viewDetails(done, backFn) {
-    setBack(backFn || null);
-    ab.innerHTML = logo() + '<h3>' + L("dt") + '</h3><p>' + L("dp") + '</p><input type="tel" id="aph" autocomplete="tel" inputmode="numeric" placeholder="' + L("phone") + '"><input type="text" id="aad" autocomplete="street-address" placeholder="' + L("addr") + '" style="margin-top:10px"><button class="abtn ghost" id="aloc" type="button">📍 ' + L("loc") + '</button><div class="amsg" id="amsg"></div><button class="abtn" id="asv" type="button">' + L("savedet") + '</button>';
-    var ph = $("#aph"), ad = $("#aad"), m = $("#amsg"), lc = (P && P.loc) || null, bt = $("#asv"); ph.value = (P && P.phone) || ""; ad.value = (P && P.addr) || "";
-    if (lc) $("#aloc").textContent = "✅ " + L("locok");
-    $("#aloc").addEventListener("click", function () {
-      var b = $("#aloc"); if (!navigator.geolocation) { err(m, L("locbad")); return; } b.disabled = true;
-      navigator.geolocation.getCurrentPosition(function (p) { lc = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; b.disabled = false; b.textContent = "✅ " + L("locok"); err(m, ""); }, function () { b.disabled = false; err(m, L("locbad")); }, { enableHighAccuracy: true, timeout: 12000 });
+  /* ---- delivery details (phone AND location are required; the phone's own location can fill it in) ---- */
+  AR.dp = "اكتب رقم هاتفك وحدّد موقعك عشان نوصّل لك الطلب"; EN.dp = "Enter your phone number and your location so we can deliver your order";
+  AR.addr = "أو اكتب عنوانك بالتفصيل"; EN.addr = "Or type your address (street, area, city)";
+  AR.loc = "استخدم موقعي"; EN.loc = "Use my location";
+  AR.savedet2 = "حفظ البيانات"; EN.savedet2 = "Save details";
+  AR.locwait = "بنحدد موقعك…"; EN.locwait = "Finding your location…";
+  AR.locreq = "لازم تحدد موقعك: اضغط «استخدم موقعي» أو اكتب عنوانك"; EN.locreq = "Please add your location: tap “Use my location” or type your address";
+  AR.locden = "الموقع محظور. فعّله من إعدادات الموبايل أو اكتب عنوانك"; EN.locden = "Location is blocked. Allow it in your phone settings, or type your address";
+  AR.locbad = "تعذّر تحديد الموقع. حاول تاني أو اكتب عنوانك"; EN.locbad = "Could not get your location. Try again or type your address";
+  function okLoc(l) { return !!(l && isFinite(+l.lat) && isFinite(+l.lng)); }
+  function hasLoc(p) { return !!(p && (okLoc(p.loc) || String(p.addr || "").trim().length >= 6)); }
+  function needDetails() { return !!(P && (!P.phone || !hasLoc(P))); }
+  function viewDetails(done, backFn, must) {
+    setBack(backFn || null); ov.classList.toggle("locked", !!must);
+    ab.innerHTML = logo() + '<h3>' + L("dt") + '</h3><p>' + L("dp") + '</p><input type="tel" id="aph" autocomplete="tel" inputmode="numeric" placeholder="' + L("phone") + '">' +
+      '<button class="abtn ghost" id="aloc" type="button" style="margin-top:10px">📍 ' + L("loc") + '</button>' +
+      '<input type="text" id="aad" autocomplete="street-address" placeholder="' + L("addr") + '" style="margin-top:10px"><div class="amsg" id="amsg"></div>' +
+      '<button class="abtn" id="asv" type="button">' + L(must ? "savedet2" : "savedet") + '</button>' + (must ? '<div class="alinks" style="justify-content:center"><button class="alink" id="aso" type="button">' + L("logout") + '</button></div>' : '');
+    var ph = $("#aph"), ad = $("#aad"), m = $("#amsg"), gb = $("#aloc"), lc = okLoc(P && P.loc) ? P.loc : null, bt = $("#asv"); ph.value = (P && P.phone) || ""; ad.value = (P && P.addr) || "";
+    if (lc) gb.textContent = "✅ " + L("locok");
+    gb.addEventListener("click", function () {
+      if (!navigator.geolocation) { err(m, L("locbad")); return; }
+      gb.disabled = true; gb.textContent = "⏳ " + L("locwait"); err(m, "");
+      navigator.geolocation.getCurrentPosition(function (p) {
+        lc = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; gb.disabled = false; gb.textContent = "✅ " + L("locok"); err(m, "");
+      }, function (e) {
+        gb.disabled = false; gb.textContent = (lc ? "✅ " + L("locok") : "📍 " + L("loc")); err(m, e && e.code === 1 ? L("locden") : L("locbad"));
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
     });
-    function go() { var p = normPhone(ph.value); if (!p) { err(m, L("phbad")); return; } busy(bt, 1); patchProfile({ phone: p, addr: ad.value.trim(), loc: lc }).then(function () { close(); if (done) done(); }, function (e) { busy(bt, 0); netErr(m, e); }); }
-    bt.addEventListener("click", go); enter(ph, go);
+    function go() {
+      var p = normPhone(ph.value); if (!p) { err(m, L("phbad")); return; }
+      var a = ad.value.trim(); if (!lc && a.length < 6) { err(m, L("locreq")); return; }
+      busy(bt, 1); patchProfile({ phone: p, addr: a, loc: lc }).then(function () { close(); if (done) done(); }, function (e) { busy(bt, 0); netErr(m, e); });
+    }
+    var so = $("#aso"); if (so) so.addEventListener("click", function () { signOut(); });
+    bt.addEventListener("click", go); enter(ph, go); enter(ad, go);
   }
 
 
@@ -5689,7 +5716,7 @@ return { create };
     payWarn(function () { proceed(a); });
   }, true);
   function proceed(a) {
-    var go = function () { if (!P.phone) { open(function () { viewDetails(function () { placeOrder(a.href); }); }); return; } placeOrder(a.href); };
+    var go = function () { if (!P.phone || !hasLoc(P)) { open(function () { viewDetails(function () { placeOrder(a.href); }); }); return; } placeOrder(a.href); };
     if (P) go(); else loadProfile().then(go, function () { open(function () { viewHome(L("neterr")); }); });
   }
 
@@ -7629,6 +7656,8 @@ a:focus-visible,button:focus-visible,[role=button]:focus-visible{outline:2px sol
 .btn,.pill,.add,.heart{-webkit-tap-highlight-color:transparent}
 .btn:active{transform:scale(.97)}
 
+/* ---- required delivery details: the window cannot be closed until they are saved ---- */
+.aov.locked .ax{display:none!important}
 </style>
 
 <script>
