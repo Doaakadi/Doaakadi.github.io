@@ -2263,7 +2263,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.153</div>
+<div class="ver" aria-hidden="true">V.154</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3230,14 +3230,12 @@ return { create };
     d.classList.add("on");
   }
   function spBtn(id) { var tx = lang === "ar" ? "كم بخة؟" : "How many sprays?"; return '<button class="spbtn" type="button" data-spray="' + id + '" aria-label="' + tx + '">' + tx + '</button>'; }
-  var GIFT_ICO = '<span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M12 9v11.5M3.5 13.2h17M12 9C10.8 5.6 6.6 4.8 6.6 7.4 6.6 9.2 9 9 12 9zm0 0c1.2-3.4 5.4-4.200 5.400-1.600C17.400 9.200 15 9 12 9z"/></svg></span>',
-    GIFT_GO = '<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
   function card(p, i) {
     if (p.empty) return '<article class="card empty" aria-hidden="true"><span class="sk w1"></span><span class="sk w2"></span><span class="sk w3"></span><em>' + t("soon") + '</em></article>';
     var nm = nameOf(p), alt = p.d || p.plain ? "" : (lang === "ar" ? p.en : p.ar), txt = p.d || p.m === "g";
     var soon = p.m === "g";
     return '<article class="card' + (txt ? ' txt' : '') + (p.m === "g" ? ' herb' : '') + (soon ? ' soon' : '') + (p.plain ? ' plaincard' : '') + '"' + (soon ? ' aria-disabled="true"' : ' data-open="' + p.id + '" tabindex="0" role="button"') + ' aria-label="' + nm + '">' + (soon ? '<span class="soonv"><b>' + (lang === "ar" ? "سيتوفر قريباً" : "Coming soon") + '</b></span>' : '') + visOf(p, i) +
-      (p.plain ? GIFT_ICO : '') + '<h3>' + nm + (alt ? '<small>' + alt + '</small>' : '') + '</h3>' + (p.d ? '<p class="desc">' + p.d[lang] + '</p>' : '') + (p.plain ? GIFT_GO : '') +
+      '<h3>' + nm + (alt ? '<small>' + alt + '</small>' : '') + '</h3>' + (p.d ? '<p class="desc">' + p.d[lang] + '</p>' : '') +
       (p.plain ? '' : '<div class="row">' + priceHtml(p) + acts(p) + '</div>') + '</article>';
   }
   var sel = null, stage3 = false;
@@ -7682,17 +7680,7 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 button,a,[role=button],.pill{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 h1,h2,h3{text-wrap:balance}
 ::selection{background:rgba(255,255,255,.26)}
-/* 3. Gifts: a compact modern card with an icon and an arrow button instead of one huge empty box */
-#gifts .card.plaincard{min-height:0!important;height:auto!important;flex:0 0 auto!important;align-self:center;width:100%;margin-block:auto;gap:10px!important;padding:34px 24px 28px!important;
-  background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:30px!important;
-  box-shadow:0 22px 46px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)!important}
-.card.plaincard .gi{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;margin-bottom:8px}
-.card.plaincard .go{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0a0a0a;margin-top:12px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
-.card.plaincard:active .go{transform:scale(.9)}
-html[dir=rtl] .card.plaincard .go svg{transform:scaleX(-1)}
-#gifts .card.plaincard h3{font-size:clamp(26px,7.4vw,36px)!important}
-#gifts .card.plaincard .desc{font-size:15px;line-height:1.6;opacity:.8}
-/* 4. Contact: solid readable WhatsApp button, calmer number pill */
+/* 3. Contact: solid readable WhatsApp button, calmer number pill */
 .contact .btn{min-height:54px;font-weight:600}
 .contact .btn.wa{background:linear-gradient(135deg,#27ad66,#17803f)!important;border:0!important;color:#fff!important;box-shadow:0 12px 26px -12px rgba(31,157,95,.8)}
 .contact .btn.wa span{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
