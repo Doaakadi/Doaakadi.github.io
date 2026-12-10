@@ -2263,7 +2263,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.154</div>
+<div class="ver" aria-hidden="true">V.155</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3772,14 +3772,14 @@ return { create };
   }
   function openGift(view) {
     stage3 = false; renderGift(view || "make");
-    $("#pmodal").classList.add("open"); $("#pmodal").setAttribute("aria-hidden", "false"); ovlSync();
+    fresh($("#pmodal"), 900); $("#pmodal").classList.add("open"); $("#pmodal").setAttribute("aria-hidden", "false"); ovlSync();
   }
   function openModal(id, o) {
     var p = find(id); if (!p || p.empty) return;
     if (p.id === "gk1") { openGift("make"); return; }
     stage3 = false; tyFor = null; modalId = id; modalView = null; modalGift = !!(o && o.gift); modalBag = false; modalKey = p.groups ? defKey(p) : ""; modalCol = p.colors ? p.colors[0].id : null; renderModal();
     $("#pcard").scrollTop = 0;
-    $("#pmodal").classList.add("open"); $("#pmodal").setAttribute("aria-hidden", "false"); ovlSync();
+    fresh($("#pmodal"), 900); $("#pmodal").classList.add("open"); $("#pmodal").setAttribute("aria-hidden", "false"); ovlSync();
   }
   function closeModal() { var was = modalId; modalId = null; modalView = null; modalGift = false; if (window.DKB && window.DKB.unmount) window.DKB.unmount(); stage3 = false; setTimeout(function () { try { renderStage(); } catch (e) {} }, 60); $("#pmodal").classList.remove("open"); $("#pmodal").setAttribute("aria-hidden", "true"); ovlSync(); }
   function ovl() { return !!document.querySelector(".pmodal.open,.drawer.open,.opage.open,.aov.open,.chatfull.on,.chatfull.open,#spAsk.on,#spAsk.open,#spray.on,#spray.open,.wel"); }
@@ -3895,16 +3895,18 @@ return { create };
     try { localStorage.setItem("dk-cart", JSON.stringify(cart)); localStorage.setItem("dk-fav", JSON.stringify(fav)); } catch (e) {}
     try { renderCart(); } catch (e) {} try { renderFav(); } catch (e) {} try { renderProducts(); } catch (e) {}
   };
+  /* one-shot entrance helper: panels play their little entrance when they open, but not again when their rows re-render */
+  function fresh(el, ms) { if (!el) return; el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh"); clearTimeout(el._fr); el._fr = setTimeout(function () { el.classList.remove("fresh"); }, ms || 1000); }
   function openDrawer(id) {
     ["drawer", "fdrawer"].forEach(function (d) { var on = d === id; $("#" + d).classList.toggle("open", on); $("#" + d).setAttribute("aria-hidden", on ? "false" : "true"); });
     $("#veil").classList.toggle("open", !!id);
-    if (id) { renderCart(); renderFav(); }
+    if (id) { renderCart(); renderFav(); fresh($("#" + id), 1000); }
     ovlSync();
   }
   function openOrder(o) {
     var el = $("#opage");
     if (o) {
-      openDrawer(null); renderOrder(); el.classList.add("open"); el.setAttribute("aria-hidden", "false"); el.scrollTop = 0;
+      openDrawer(null); renderOrder(); el.classList.add("open"); el.setAttribute("aria-hidden", "false"); el.scrollTop = 0; fresh(el, 1100);
       try { history.pushState({ o: 1 }, ""); } catch (e) {}
     } else {
       if (!el.classList.contains("open")) return;
@@ -4047,7 +4049,7 @@ return { create };
     });
     document.addEventListener("click", function (e) { if (pop && !pop.contains(e.target) && e.target !== btn) close(); });
   })();
-  $("#copyNum").addEventListener("click", function () { copy("+" + WA_NUMBER); });
+  $("#copyNum").addEventListener("click", function () { var b = this; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); copy("+" + WA_NUMBER); });
   function setLinks() { $("#waMain").href = wa(t("hello")); $("#fab").href = wa(t("hello")); $("#igFab").href = IG_URL; $("#igMain").href = IG_URL; $("#numText").textContent = "+" + WA_NUMBER; var mw = $("#mineWa"); if (mw) mw.href = wa(t("mine_msg")); var lg = $("#logoImg"); if (lg) $("#opLogo").src = lg.src; }
 
   /* ---------- hero title, reveals, nav dots, parallax ---------- */
@@ -4125,7 +4127,7 @@ return { create };
   var loader = document.getElementById("loader");
   if (loader) document.getElementById("loaderLogo").src = document.getElementById("logoImg").src;
   function loaderOn() { loader.classList.add("on"); }
-  function loaderOff() { loader.classList.remove("on"); }
+  function loaderOff() { loader.classList.remove("on"); document.documentElement.classList.add("hdr-in"); }
   function jump(n) {
     n = Math.max(0, Math.min(panels.length - 1, n)); idx = n;
     root.classList.add("nojump"); root.style.setProperty("--i", n); void document.body.offsetHeight; root.classList.remove("nojump"); sync();
@@ -7685,6 +7687,43 @@ h1,h2,h3{text-wrap:balance}
 .contact .btn.wa{background:linear-gradient(135deg,#27ad66,#17803f)!important;border:0!important;color:#fff!important;box-shadow:0 12px 26px -12px rgba(31,157,95,.8)}
 .contact .btn.wa span{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
 .contact .num{border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.04)}
+/* ======== V.155 motion pass: small, quick, transform/opacity only. Nothing loops, nothing blurs, page 2 is untouched ======== */
+@media (prefers-reduced-motion:no-preference){
+@keyframes dkDown{from{opacity:0;transform:translateY(-14px)}}
+@keyframes dkSlide{from{opacity:0;transform:translateY(14px)}}
+@keyframes dkPop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes devIn{from{opacity:0;transform:translateY(40px) scale(.95)}}
+/* header: logo and buttons settle in one after another the first time the loading screen lifts */
+html.hdr-in header.top .brand{animation:dkDown .7s cubic-bezier(.22,1,.36,1) .25s backwards}
+html.hdr-in header.top .tools>*{animation:dkDown .6s cubic-bezier(.22,1,.36,1) backwards}
+html.hdr-in header.top .tools>:nth-child(1){animation-delay:.32s}
+html.hdr-in header.top .tools>:nth-child(2){animation-delay:.39s}
+html.hdr-in header.top .tools>:nth-child(3){animation-delay:.46s}
+html.hdr-in header.top .tools>:nth-child(4){animation-delay:.53s}
+/* press feedback: every tappable thing sinks a little under the finger and springs back */
+.fab-wa,#copyNum,.drawer .x,.pc-x,.pc-back{transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.fab-wa:active,.fab-ig:active,.ig-btn:active,#copyNum:active,.drawer .x:active,.pc-x:active,.pc-back:active,.szbtn:active,.sw:active,.bagbtn:active,.alink:active,.hairtab:active,.heart:active,.pill:active{transform:scale(.94)}
+#gifts .card{transition:scale .28s cubic-bezier(.22,1,.36,1),border-color .4s,box-shadow .4s}
+#gifts .card:active{scale:.975}
+/* copy number: a quick pop so you can see it worked */
+#copyNum.pop{animation:dkPop .45s cubic-bezier(.2,.9,.25,1.5)}
+/* cart, favourites, order page, product card: their contents glide up one by one when they open */
+.drawer.fresh>header,.drawer.fresh .total,.drawer.fresh>.btn{animation:dkSlide .5s cubic-bezier(.22,1,.36,1) .12s backwards}
+.drawer.fresh .minis>*{animation:dkSlide .5s cubic-bezier(.22,1,.36,1) backwards}
+.drawer.fresh .minis>:nth-child(1){animation-delay:.14s}.drawer.fresh .minis>:nth-child(2){animation-delay:.2s}.drawer.fresh .minis>:nth-child(3){animation-delay:.26s}
+.drawer.fresh .minis>:nth-child(4){animation-delay:.32s}.drawer.fresh .minis>:nth-child(5){animation-delay:.38s}.drawer.fresh .minis>:nth-child(n+6){animation-delay:.44s}
+.opage.fresh .op-main h2,.opage.fresh .op-sum{animation:dkSlide .6s cubic-bezier(.22,1,.36,1) .18s backwards}
+.opage.fresh .op-list>*{animation:dkSlide .5s cubic-bezier(.22,1,.36,1) backwards}
+.opage.fresh .op-list>:nth-child(1){animation-delay:.24s}.opage.fresh .op-list>:nth-child(2){animation-delay:.3s}.opage.fresh .op-list>:nth-child(3){animation-delay:.36s}
+.opage.fresh .op-list>:nth-child(4){animation-delay:.42s}.opage.fresh .op-list>:nth-child(n+5){animation-delay:.48s}
+.pmodal.fresh .pcard>*:not(.pc-x):not(.pc-back){animation:dkSlide .5s cubic-bezier(.22,1,.36,1) backwards}
+.pmodal.fresh .pcard>:nth-child(2){animation-delay:.1s}.pmodal.fresh .pcard>:nth-child(3){animation-delay:.18s}
+.pmodal.fresh .pcard>:nth-child(4){animation-delay:.26s}.pmodal.fresh .pcard>:nth-child(n+5){animation-delay:.34s}
+/* devices page: the laptop rises first, the phone follows */
+.panel:not(.live) .dev-lap,.panel:not(.live) .dev-ph{opacity:0}
+.panel.live .dev-lap{animation:devIn 1s cubic-bezier(.22,1,.36,1) .15s backwards}
+.panel.live .dev-ph{animation:devIn 1s cubic-bezier(.22,1,.36,1) .4s backwards}
+}
 </style>
 
 <script>
