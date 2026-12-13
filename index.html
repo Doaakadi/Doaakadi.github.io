@@ -2263,7 +2263,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.163</div>
+<div class="ver" aria-hidden="true">V.164</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3935,9 +3935,10 @@ return { create };
     fresh($("#pmodal"), 900); $("#pmodal").classList.add("open"); $("#pmodal").setAttribute("aria-hidden", "false"); ovlSync();
   }
   function closeModal() { var was = modalId; modalId = null; modalView = null; modalGift = false; if (window.DKB && window.DKB.unmount) window.DKB.unmount(); stage3 = false; setTimeout(function () { try { renderStage(); } catch (e) {} }, 60); $("#pmodal").classList.remove("open"); $("#pmodal").setAttribute("aria-hidden", "true"); ovlSync(); }
-  function ovl() { return !!document.querySelector(".pmodal.open,.drawer.open,.opage.open,.aov.open,.chatfull.on,.chatfull.open,#spAsk.on,#spAsk.open,#spray.on,#spray.open,.wel"); }
+  function ovl() { return !!document.querySelector(".pmodal.open,.drawer.open,.opage.open,.aov.open,.chatfull.on,.chatfull.open,#spAsk.on,#spAsk.open,#spray.on,#spray.open,.rt-ov.open,.wel"); }
   try { new MutationObserver(function () { ovlSync(); }).observe(document.body, { attributes: true, subtree: true, childList: true, attributeFilter: ["class"] }); } catch (e) {}
   function ovlSync() { document.documentElement.classList.toggle("ovl", ovl()); }
+  window.__dk = window.__dk || {}; __dk.ovlSync = ovlSync;
 
   /* ---------- language ---------- */
   function applyLang() {
@@ -6036,7 +6037,7 @@ return { create };
     $("#agback").addEventListener("click", viewProfile);
     var mine = pcard, box = $("#aglist");
     function empty() { box.innerHTML = '<div class="dk-gempty"><b>' + L("gnone") + '</b><span>' + L("gnonesub") + '</span></div>'; }
-    rest("user_gifts?select=id,title,note,code,used,created_at&order=created_at.desc&limit=50").then(function (rows) {
+    rest("user_gifts?user_id=eq." + sess.id + "&select=id,title,note,code,used,created_at&order=created_at.desc&limit=50").then(function (rows) {
       if (pcard !== mine || !box.isConnected) return;
       rows = (rows || []).filter(function (r) { return r && r.title; });
       if (!rows.length) { empty(); return; }
@@ -8155,6 +8156,148 @@ html[lang=ar] .dk-complete.on svg{animation:none}
 .aov.pcmode .abox .aback{right:28px!important;left:auto!important}
 @media (prefers-reduced-motion:reduce){.dk-pick{transition:none}.dk-pcb{transition:none}}
 </style>
+<style>
+/* ======== V.164 live stars: the pill, the PeekRating, the rating card and the reviews page ======== */
+.rate-pill{position:absolute;top:-9px;inset-inline-end:12px;z-index:5;display:inline-flex;align-items:center;gap:4px;height:20px;margin:0;padding:0 9px 0 7px;border-radius:999px;border:1px solid rgba(245,236,220,.28);background:rgb(24 4 11 / .68);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f5ecdc;font:600 12px/1 var(--f-body,system-ui);letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .2s,background .2s,border-color .2s}
+html[dir=rtl] .rate-pill,html[lang=ar] .rate-pill{padding:0 7px 0 9px}
+.rate-pill::after{content:"";position:absolute;inset:-10px -6px}
+.rate-pill .rs{flex:none;width:13px;height:13px;color:#f2d9a0}
+.rate-pill b{font-weight:700;font-variant-numeric:tabular-nums}
+.rate-pill i{font-style:normal;font-weight:500;opacity:.74}
+.rate-pill i::before{content:"·";margin-inline:2px 3px}
+.rate-pill:active{transform:scale(.94)}
+.rate-pill:focus-visible{outline:2px solid #f5ecdc;outline-offset:2px}
+.rate-pill.tick{animation:rpTick .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes rpTick{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media (hover:hover){.rate-pill:hover{background:rgb(60 8 26 / .82);border-color:rgba(245,236,220,.5)}}
+/* inside the big product card the pill sits in the corner opposite the close button */
+#pcard>.rate-pill{top:18px;inset-inline-end:18px;height:30px;padding:0 12px 0 10px;font-size:13.5px;z-index:6}
+#pcard>.rate-pill .rs{width:16px;height:16px}
+html[dir=rtl] #pcard>.rate-pill,html[lang=ar] #pcard>.rate-pill{padding:0 10px 0 12px}
+
+/* ---- PeekRating (React Bits) ---- */
+.peek-rating{position:relative;display:inline-block;padding-top:var(--pr-room,0px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.peek-rating__row{position:relative;display:flex;touch-action:none;cursor:pointer}
+.peek-rating__star{flex:1 1 0;min-width:0;display:grid;place-items:center;margin:0;padding:0 calc(var(--pr-gap) / 2);border:0;border-radius:10px;background:none;color:inherit;cursor:inherit;-webkit-appearance:none;appearance:none;outline:none}
+.peek-rating__star:focus-visible{box-shadow:0 0 0 2px var(--pr-active)}
+.peek-rating__lift{display:block;width:var(--pr-size);height:var(--pr-size);transform-origin:50% 70%;transition:transform var(--pr-rise,320ms) cubic-bezier(.23,1,.32,1);will-change:transform}
+.peek-rating[data-instant] .peek-rating__lift{transition-duration:0s}
+.peek-rating__glyph{display:block;width:100%;height:100%;color:var(--pr-idle);transition:color .18s ease,filter .18s ease}
+.peek-rating__glyph[data-lit=true]{color:var(--pr-active);filter:drop-shadow(0 0 8px rgba(242,217,160,.38))}
+.peek-rating__glyph .rs{display:block;width:100%;height:100%}
+.peek-rating__tip{position:absolute;left:0;bottom:calc(100% + 12px);padding:6px 11px;border-radius:999px;background:var(--pr-tip);color:var(--pr-tip-text);font:700 12.5px/1 var(--f-body,system-ui);letter-spacing:0;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .22s cubic-bezier(.23,1,.32,1)}
+.peek-rating__tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--pr-tip)}
+.peek-rating__tip[data-show=true]{opacity:1}
+@media (prefers-reduced-motion:reduce){.peek-rating__lift,.peek-rating__glyph,.peek-rating__tip{transition-duration:.01s}}
+/* read-only stars (average / reviews) with a partly filled star */
+.rs-w{--sz:14px;position:relative;display:inline-block;width:var(--sz);height:var(--sz);line-height:0;flex:none}
+.rs-w>.rs{width:100%;height:100%;color:#5a3a40}
+.rs-f{position:absolute;top:0;bottom:0;inset-inline-start:0;display:flex;justify-content:flex-start;overflow:hidden;color:#f2d9a0}
+.rs-f .rs{flex:none;width:var(--sz);height:var(--sz)}
+.rs-w+.rs-w{margin-inline-start:2px}
+
+/* ---- the overlay ---- */
+.rt-ov{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:12px;background:rgb(10 2 5 / .7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+.rt-ov.open{opacity:1;visibility:visible;transition:opacity .28s}
+.rt-box{position:relative;width:min(396px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:12px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;outline:none;color:#f5ecdc;text-align:center;transform:translateY(16px) scale(.95);transition:transform .45s cubic-bezier(.2,.9,.25,1.12)}
+.rt-ov.open .rt-box{transform:none}
+.rt-x{position:absolute;z-index:6;top:24px;left:24px;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(245,236,220,.3);background:rgb(24 4 11 / .6);color:#f5ecdc;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rt-x::after{content:"";position:absolute;inset:-6px}
+.rt-x:active{transform:scale(.92)}
+.rt-view.in>*{animation:rtIn .5s cubic-bezier(.2,.9,.25,1.1) both}
+.rt-view.in>*:nth-child(2){animation-delay:.07s}
+@keyframes rtIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.rt-load{display:flex;justify-content:center;gap:7px;padding:90px 0}
+.rt-load.sm{padding:22px 0}
+.rt-load i{width:8px;height:8px;border-radius:50%;background:#f5ecdc;animation:rtDot 1s ease-in-out infinite}
+.rt-load i:nth-child(2){animation-delay:.15s}.rt-load i:nth-child(3){animation-delay:.3s}
+@keyframes rtDot{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+.rt-pane{padding:46px 24px;border-radius:26px;background:linear-gradient(160deg,#4b0d20,#1d0610);border:1px solid rgba(245,236,220,.16)}
+.rt-big{width:54px;height:54px;margin:0 auto 12px;color:#f2d9a0}.rt-big .rs{width:100%;height:100%}
+.rt-p{margin:0 0 12px;font:400 14.5px/1.55 var(--f-body,system-ui);color:rgba(245,236,220,.82)}
+
+/* ---- the rating card: same look as the page-2 cards (photo on top, dark name strip) ---- */
+.rt-cardw{filter:drop-shadow(0 26px 30px rgb(0 0 0 / .6))}
+.rt-card{position:relative;overflow:hidden;border-radius:26px;background:#1d0610;clip-path:inset(0 round 26px);-webkit-clip-path:inset(0 round 26px);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;will-change:transform}
+.rt-photo{position:relative;aspect-ratio:4/3.1;overflow:hidden;border-radius:26px 26px 0 0}
+.rt-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.rt-scrim{position:absolute;inset:0;background:linear-gradient(to top,#1d0610 0%,rgb(29 6 16 / .82) 18%,rgb(29 6 16 / .35) 42%,rgb(29 6 16 / 0) 65%)}
+.rt-name{position:absolute;inset-inline:16px;bottom:12px;text-align:center}
+.rt-name small{display:block;margin-bottom:5px;font:600 11.5px/1 var(--f-body,system-ui);letter-spacing:.18em;text-transform:uppercase;color:#f2d9a0}
+html[lang=ar] .rt-name small{letter-spacing:0;font-size:13px}
+.rt-name h3{margin:0;font:600 clamp(24px,7vw,30px)/1.15 var(--lux-d,var(--f-display,serif));letter-spacing:.01em;color:#f5ecdc;text-shadow:0 2px 16px rgb(0 0 0 / .6);overflow-wrap:anywhere}
+html[lang=ar] .rt-name h3{font-family:var(--lux-ar,var(--f-display,serif));letter-spacing:0}
+.rt-strip{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 16px 22px;background:linear-gradient(180deg,#1d0610,#2b0712)}
+.rt-stars{display:flex;justify-content:center}
+.rt-cap{min-height:20px;margin-top:6px;font:500 13.5px/1.4 var(--f-body,system-ui);color:rgba(245,236,220,.78)}
+.rt-bar{width:66%;max-width:220px;height:3px;margin-top:10px;border-radius:3px;background:rgba(245,236,220,.14);overflow:hidden;opacity:0;transition:opacity .2s}
+.rt-bar i{display:block;width:100%;height:100%;border-radius:inherit;background:#f2d9a0;transform:scaleX(0);transform-origin:left center}
+html[dir=rtl] .rt-bar i,html[lang=ar] .rt-bar i{transform-origin:right center}
+.rt-bar.run{opacity:1}
+.rt-bar.run i{animation:rtBar 1s linear forwards}
+@keyframes rtBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rt-rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(245,236,220,.2),inset 0 1px 0 rgba(245,236,220,.2)}
+.rt-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(farthest-corner circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255 / .34) 0%,rgb(255 255 255 / 0) 55%);mix-blend-mode:overlay;opacity:0;transition:opacity .2s}
+.rt-card.hot .rt-glare{opacity:1}
+.rt-link{display:block;margin:14px auto 4px;padding:8px 14px;border:0;background:none;color:#f5ecdc;font:500 14.5px/1.3 var(--f-body,system-ui);text-decoration:underline;text-underline-offset:3px;opacity:.88;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rt-link:active{opacity:.6}
+
+/* ---- the reviews page ---- */
+.rt-rev{position:relative;padding:20px 16px 16px;border-radius:26px;background:linear-gradient(160deg,#4b0d20 0%,#2a0711 52%,#1d0610 100%);border:1px solid rgba(245,236,220,.16);box-shadow:0 26px 40px -16px rgb(0 0 0 / .7),inset 0 1px 0 rgba(245,236,220,.14);text-align:start}
+.rt-rh{padding:2px 40px 12px;text-align:center}
+.rt-rh small{display:block;font:600 11.5px/1 var(--f-body,system-ui);letter-spacing:.18em;text-transform:uppercase;color:#f2d9a0}
+html[lang=ar] .rt-rh small{letter-spacing:0;font-size:13px}
+.rt-rh h3{margin:6px 0 0;font:600 25px/1.2 var(--lux-d,var(--f-display,serif));color:#f5ecdc;overflow-wrap:anywhere}
+html[lang=ar] .rt-rh h3{font-family:var(--lux-ar,var(--f-display,serif))}
+.rt-note{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:rgba(242,217,160,.12);box-shadow:inset 0 0 0 1px rgba(242,217,160,.3);font:500 13.5px/1.4 var(--f-body,system-ui);color:#f2d9a0;text-align:center}
+.rt-sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:12px 4px 14px}
+.rt-avg{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:96px}
+.rt-avg b{font:600 44px/1 var(--lux-d,var(--f-display,serif));color:#f5ecdc}
+.rt-avgs{display:flex;--sz:15px}
+.rt-avgs .rs-w{--sz:15px}
+.rt-avg em{font:400 12.5px/1.3 var(--f-body,system-ui);font-style:normal;color:rgba(245,236,220,.72)}
+.rt-bars{display:flex;flex-direction:column;gap:5px}
+.rt-brow{display:grid;grid-template-columns:26px minmax(0,1fr) 24px;gap:8px;align-items:center;font:500 12px/1 var(--f-body,system-ui);color:rgba(245,236,220,.8)}
+.rt-brow span:first-child{display:flex;align-items:center;gap:2px}
+.rt-brow .rs{width:11px;height:11px;color:#f2d9a0}
+.rt-btrack{display:block;height:6px;border-radius:6px;background:rgba(245,236,220,.12);overflow:hidden}
+.rt-btrack i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d9b36a,#f2d9a0)}
+.rt-brow em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}
+.rt-mine{margin:4px 0 14px;padding:14px;border-radius:16px;background:rgb(20 3 9 / .42);box-shadow:inset 0 0 0 1px rgba(245,236,220,.16);text-align:center}
+.rt-myrow{display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px/1.2 var(--f-body,system-ui)}
+.rt-mystars{display:inline-flex;--sz:17px}
+.rt-mystars .rs-w{--sz:17px}
+.rt-sm{display:block;margin-top:4px;font:400 12px/1.3 var(--f-body,system-ui);color:rgba(245,236,220,.62)}
+.rt-ok{margin:12px 0 0;font:600 14px/1.4 var(--f-body,system-ui);color:#f2d9a0}
+.rt-lbl{display:block;margin:12px 0 6px;font:600 13.5px/1.2 var(--f-body,system-ui);text-align:start;color:#f5ecdc}
+.rt-txt{display:block;width:100%;box-sizing:border-box;min-height:84px;margin:0;padding:11px 12px;border-radius:12px;border:1px solid rgba(245,236,220,.24);background:rgb(12 2 6 / .55);color:#f5ecdc;font:400 16px/1.5 var(--f-body,system-ui);text-align:start;resize:none;outline:none;transition:border-color .2s,box-shadow .2s}
+.rt-txt::placeholder{color:rgba(245,236,220,.5)}
+.rt-txt:focus{border-color:#f2d9a0;box-shadow:0 0 0 3px rgba(242,217,160,.18)}
+.rt-tl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.rt-cnt{font:500 12px/1 var(--f-body,system-ui);color:rgba(245,236,220,.55);font-variant-numeric:tabular-nums}
+.rt-msg{min-height:0;margin-top:8px;font:500 13px/1.4 var(--f-body,system-ui);color:#ffd9d9;text-align:start}
+.rt-msg:empty{display:none}
+.rt-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:8px 20px;border-radius:14px;border:1px solid rgba(245,236,220,.24);background:rgb(20 3 9 / .45);color:#f5ecdc;font:600 14.5px/1.2 var(--f-body,system-ui);letter-spacing:.02em;text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s,filter .2s}
+.rt-btn.main{border-color:rgba(245,236,220,.34);background:linear-gradient(135deg,#c42a52,#7b1431);box-shadow:0 10px 22px -10px rgb(0 0 0 / .8),inset 0 1px 0 rgba(245,236,220,.3)}
+.rt-btn:active{transform:scale(.97);filter:brightness(.88)}
+.rt-btn:disabled{opacity:.55;cursor:default}
+.rt-btn:focus-visible,.rt-link:focus-visible,.rt-x:focus-visible,.rt-del:focus-visible{outline:2px solid #f5ecdc;outline-offset:2px}
+.rt-list{display:flex;flex-direction:column;padding-top:2px}
+.rt-empty{margin:6px 0 4px;padding:14px 10px;text-align:center;font:400 14px/1.5 var(--f-body,system-ui);color:rgba(245,236,220,.72)}
+.rt-rv{padding:12px 2px;border-top:1px solid rgba(245,236,220,.1)}
+.rt-rv:first-child{border-top:0}
+.rt-rv header{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.rt-rv b{font:600 14.5px/1.2 var(--f-body,system-ui);color:#f5ecdc;unicode-bidi:plaintext}
+.rt-rvs{display:inline-flex;--sz:13px}
+.rt-rvs .rs-w{--sz:13px}
+.rt-rv time{margin-inline-start:auto;font:400 11.5px/1.2 var(--f-body,system-ui);color:rgba(245,236,220,.55)}
+.rt-rv p{margin:6px 0 0;font:400 14.5px/1.55 var(--f-body,system-ui);color:rgba(245,236,220,.9);white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.rt-del{padding:3px 9px;border-radius:8px;border:1px solid rgba(245,236,220,.28);background:transparent;color:rgba(245,236,220,.85);font:600 11.5px/1.2 var(--f-body,system-ui);cursor:pointer}
+.rt-del.sure{background:#7b1431;border-color:#c42a52;color:#f5ecdc}
+@media (prefers-reduced-motion:reduce){.rt-box,.rt-card,.rt-view.in>*{transition-duration:.01s;animation-duration:.01s}}
+/* snapped cards keep room for the star pill that sits on their top edge */
+.s2-band{scroll-padding-top:16px}
+</style>
 
 <script>
 /* origin-aware windows: remember what was tapped, then make the window grow from that spot */
@@ -8314,6 +8457,431 @@ html[lang=ar] .dk-complete.on svg{animation:none}
     };
   }
   window.DKProfileCard = { create: create, giftIcon: GIFT };
+})();
+</script>
+<script>
+/* Live star ratings for every perfume.
+   - a small star pill (average + count) in the top corner of every perfume card and of the big product card, refreshed every ~25 s
+   - tapping it opens a rating card (page-2 card look) with the React Bits PeekRating rebuilt in plain JS
+   - after rating, the perfume's reviews page: average, bars, everyone's written reviews, one written review per login
+   Server rules (one rating + one review per perfume per login) live in server/supabase_ratings.sql. */
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var isAr = function () { return root.lang === "ar"; };
+  var reduced = function () { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+
+  var TX = {
+    en: {
+      rate_t: "Rate this perfume", hint: "Tap or slide across the stars", sending: "Sending your rating…", again: "Tap another star to change it", need: "Log in to save your rating",
+      see: "See reviews", seen: "See reviews ({n})", n1: "1 rating", nn: "{n} ratings", none: "No ratings yet", close: "Close",
+      p0: "No ratings yet. Tap to rate", p1: "Rated {a} out of 5 by {n}. Tap to rate", pfail: "Ratings. Tap to open",
+      yours: "Your rating", yours_s: "One rating per login", wr: "Write a review", ph: "What did you think of it? (one review per login)", post: "Post review", posting: "Posting…",
+      thanks: "Thank you! Your rating is saved.", posted: "Your review is posted. Thank you!", short: "Write at least 2 characters",
+      first: "Rate it first, then you can write a review.", rate_btn: "Rate this perfume", login_btn: "Log in", login_t: "Log in to rate this perfume and write a review",
+      noreviews: "No written reviews yet. Be the first!", err: "Something went wrong. Please try again.", setup: "Ratings are being set up. Please check back soon.",
+      already: "You already rated this perfume during this login.", del: "Delete", sure: "Sure?", of5: "out of 5", reviews_t: "Reviews", left: "{n} left",
+      labels: ["Poor", "Fair", "Good", "Great", "Superb"], back: "Back"
+    },
+    ar: {
+      rate_t: "قيّم هذا العطر", hint: "اضغط أو اسحب على النجوم", sending: "جارٍ إرسال تقييمك…", again: "اضغط نجمة أخرى للتغيير", need: "سجّل الدخول لحفظ تقييمك",
+      see: "شاهد التقييمات", seen: "شاهد التقييمات ({n})", n1: "تقييم واحد", nn: "{n} تقييم", none: "لا توجد تقييمات بعد", close: "إغلاق",
+      p0: "لا توجد تقييمات بعد. اضغط للتقييم", p1: "تقييم {a} من 5 من {n}. اضغط للتقييم", pfail: "التقييمات. اضغط للفتح",
+      yours: "تقييمك", yours_s: "تقييم واحد لكل تسجيل دخول", wr: "اكتب رأيك", ph: "ما رأيك في العطر؟ (رأي واحد لكل تسجيل دخول)", post: "نشر الرأي", posting: "جارٍ النشر…",
+      thanks: "شكراً لك! تم حفظ تقييمك.", posted: "تم نشر رأيك. شكراً لك!", short: "اكتب حرفين على الأقل",
+      first: "قيّم العطر أولاً ثم اكتب رأيك.", rate_btn: "قيّم هذا العطر", login_btn: "تسجيل الدخول", login_t: "سجّل الدخول لتقييم العطر وكتابة رأيك",
+      noreviews: "لا توجد آراء مكتوبة بعد. كن أول من يكتب!", err: "حدث خطأ، حاول مرة أخرى.", setup: "التقييمات قيد التجهيز، عد قريباً.",
+      already: "لقد قيّمت هذا العطر في هذه الجلسة بالفعل.", del: "حذف", sure: "متأكد؟", of5: "من 5", reviews_t: "الآراء", left: "باقي {n}",
+      labels: ["ضعيف", "مقبول", "جيد", "رائع", "ممتاز"], back: "رجوع"
+    }
+  };
+  function T(k, o) { var s = (TX[isAr() ? "ar" : "en"][k]); if (s == null) s = k; if (o) for (var q in o) s = s.replace("{" + q + "}", o[q]); return s; }
+  function nf(x) { var s = String(x); return isAr() ? s.replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }).replace(".", "٫") : s; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function when(iso) { try { return new Date(iso).toLocaleDateString(isAr() ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } }
+
+  var STAR_P = "M12 2.7l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3 1.2-6.5L2.5 9.6l6.6-.9z";
+  var STAR_F = '<svg class="rs" viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_P + '" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  var STAR_O = '<svg class="rs" viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_P + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+
+  /* =====================================================================
+     PeekRating (React Bits) in plain JS: drag across the stars, they lift, a tip names the rating, pop on commit
+     ===================================================================== */
+  function peekRating(host, o) {
+    o = o || {};
+    var count = o.count || 5, size = o.size || 40, lift = o.lift == null ? 8 : o.lift, magnify = o.magnify || 1.15, popScale = o.popScale || 1.3;
+    var showTip = o.showTip !== false, allowClear = o.allowClear !== false, labels = o.labels || [], readOnly = !!o.readOnly, disabled = !!o.disabled;
+    var value = clamp(o.value || 0, 0, count), onChange = o.onChange, onPreview = o.onPreview;
+    var interactive = function () { return !readOnly && !disabled; };
+    var st = { hover: null, pressing: false, pointerId: null, settled: false, rect: null, rtl: false };
+    var rootEl = document.createElement("div");
+    rootEl.className = "peek-rating"; rootEl.setAttribute("role", readOnly ? "img" : "radiogroup"); rootEl.setAttribute("aria-label", o.ariaLabel || "Rating");
+    var sty = rootEl.style;
+    sty.setProperty("--pr-active", o.activeColor || "#f2d9a0"); sty.setProperty("--pr-idle", o.idleColor || "rgba(245,236,220,.24)");
+    sty.setProperty("--pr-tip", o.tipColor || "#f5ecdc"); sty.setProperty("--pr-tip-text", o.tipTextColor || "#4a0f1d");
+    sty.setProperty("--pr-size", size + "px"); sty.setProperty("--pr-gap", Math.round(size * .22) + "px");
+    sty.setProperty("--pr-room", (lift + (showTip && !readOnly ? Math.round(size * .9) : 0)) + "px"); sty.setProperty("--pr-rise", (o.riseDuration || 320) + "ms");
+    var row = document.createElement("div"); row.className = "peek-rating__row"; rootEl.appendChild(row);
+    var tip = null;
+    if (showTip && !readOnly) { tip = document.createElement("span"); tip.className = "peek-rating__tip"; tip.setAttribute("aria-hidden", "true"); row.appendChild(tip); }
+    var stars = [], lifts = [], glyphs = [];
+    for (var i = 0; i < count; i++) {
+      var b = document.createElement(readOnly ? "span" : "button");
+      if (!readOnly) b.type = "button";
+      b.className = "peek-rating__star";
+      var lf = document.createElement("span"); lf.className = "peek-rating__lift";
+      var gl = document.createElement("span"); gl.className = "peek-rating__glyph"; gl.innerHTML = STAR_F;
+      lf.appendChild(gl); b.appendChild(lf); row.appendChild(b);
+      stars.push(b); lifts.push(lf); glyphs.push(gl);
+    }
+    function labelFor(i) { return labels[i] ? (i + 1) + " / " + count + ", " + labels[i] : (i + 1) + " / " + count; }
+    function a11y() {
+      for (var i = 0; i < count; i++) {
+        var b = stars[i];
+        if (readOnly) { b.setAttribute("aria-hidden", "true"); continue; }
+        b.setAttribute("role", "radio"); b.setAttribute("aria-checked", value === i + 1 ? "true" : "false"); b.setAttribute("aria-label", labelFor(i));
+        b.tabIndex = !interactive() ? -1 : (value === 0 ? i === 0 : value === i + 1) ? 0 : -1;
+      }
+      if (readOnly) rootEl.setAttribute("aria-label", value + " / " + count);
+    }
+    function paint() {
+      var previewing = st.hover !== null && !st.settled, shown = previewing ? st.hover + 1 : value, still = reduced();
+      for (var i = 0; i < count; i++) {
+        var lifted = previewing && !still && i <= st.hover;
+        lifts[i].style.transform = lifted ? "translateY(" + (-lift) + "px) scale(" + (i === st.hover ? magnify : 1) + ")" : "translateY(0px) scale(1)";
+        glyphs[i].setAttribute("data-lit", i < shown ? "true" : "false");
+      }
+      if (!tip) return;
+      if (previewing) {
+        var slot = row.clientWidth / count, visual = st.rtl ? count - 1 - st.hover : st.hover, wasHidden = tip.getAttribute("data-show") !== "true";
+        if (wasHidden) tip.style.transition = "none";
+        tip.textContent = labels[st.hover] != null ? labels[st.hover] : String(st.hover + 1);
+        tip.style.transform = "translate(calc(" + (slot * (visual + .5)) + "px - 50%), 0)";
+        if (wasHidden) { void tip.offsetWidth; tip.style.transition = ""; }
+        tip.setAttribute("data-show", "true");
+      } else tip.setAttribute("data-show", "false");
+    }
+    function setHover(index) {
+      if (index === st.hover) return;
+      st.hover = index; if (index !== null) st.settled = false;
+      paint(); if (onPreview) onPreview(index === null ? null : index + 1);
+    }
+    function measure() { st.rect = row.getBoundingClientRect(); st.rtl = getComputedStyle(row).direction === "rtl"; }
+    function indexAt(x, y) {
+      var r = st.rect; if (!r || !r.width) return null;
+      if (st.pressing && (y < r.top - size || y > r.bottom + size)) return null;
+      var index = clamp(Math.floor(((x - r.left) / r.width) * count), 0, count - 1);
+      return st.rtl ? count - 1 - index : index;
+    }
+    function commit(next, pop) {
+      value = next; if (onChange) onChange(next);
+      st.settled = true; a11y(); paint();
+      var g = glyphs[next - 1];
+      if (pop !== false && next > 0 && popScale > 1 && g && g.animate && !reduced()) {
+        g.getAnimations().forEach(function (a) { a.cancel(); });
+        g.animate([{ transform: "scale(1)", easing: "cubic-bezier(.23,1,.32,1)" }, { transform: "scale(" + popScale + ")", offset: .35, easing: "cubic-bezier(.23,1,.32,1)" }, { transform: "scale(1)" }], { duration: 300 });
+      }
+    }
+    row.addEventListener("pointerenter", function (e) { if (!interactive() || e.pointerType !== "mouse") return; rootEl.removeAttribute("data-instant"); measure(); });
+    row.addEventListener("pointerdown", function (e) {
+      if (!interactive() || e.button !== 0 || st.pointerId !== null) return;
+      rootEl.removeAttribute("data-instant");
+      try { row.setPointerCapture(e.pointerId); } catch (x) {}
+      st.pointerId = e.pointerId; st.pressing = true; measure(); setHover(indexAt(e.clientX, e.clientY));
+    });
+    row.addEventListener("pointermove", function (e) {
+      if (!interactive()) return;
+      if (e.pointerType !== "mouse" && !st.pressing) return;
+      if (st.pressing && e.pointerId !== st.pointerId) return;
+      if (!st.pressing && !st.rect) measure();
+      setHover(indexAt(e.clientX, e.clientY));
+    });
+    function endPress(e) {
+      if (!st.pressing || e.pointerId !== st.pointerId) return;
+      st.pressing = false; st.pointerId = null;
+      if (e.type === "pointerup" && st.hover !== null) { var next = st.hover + 1; commit(allowClear && next === value ? 0 : next); }
+      if (e.pointerType !== "mouse") setHover(null);
+    }
+    row.addEventListener("pointerup", endPress); row.addEventListener("pointercancel", endPress); row.addEventListener("lostpointercapture", endPress);
+    row.addEventListener("pointerleave", function () { if (!st.pressing) setHover(null); });
+    rootEl.addEventListener("keydown", function (e) {
+      if (!interactive()) return;
+      var min = allowClear ? 0 : 1, next, k = e.key, rtl = getComputedStyle(row).direction === "rtl";
+      if (k === "ArrowRight") next = clamp(value + (rtl ? -1 : 1), min, count);
+      else if (k === "ArrowLeft") next = clamp(value + (rtl ? 1 : -1), min, count);
+      else if (k === "ArrowUp") next = clamp(value + 1, min, count);
+      else if (k === "ArrowDown") next = clamp(value - 1, min, count);
+      else if (k === "Home") next = 1; else if (k === "End") next = count;
+      else if (k === "Backspace" || k === "Delete") { if (!allowClear) return; next = 0; }
+      else if (k === " " || k === "Enter") { var ix = stars.indexOf(e.target); if (ix === -1) return; next = allowClear && ix + 1 === value ? 0 : ix + 1; }
+      else return;
+      e.preventDefault(); rootEl.setAttribute("data-instant", "true"); st.hover = null; commit(next, false);
+      var f = stars[Math.max(next, 1) - 1]; if (f && f.focus) f.focus();
+    });
+    function reset() { st.pressing = false; st.pointerId = null; setHover(null); }
+    function onVis() { if (document.hidden) reset(); }
+    document.addEventListener("visibilitychange", onVis); window.addEventListener("blur", reset);
+    host.appendChild(rootEl); a11y(); paint();
+    return {
+      el: rootEl, getValue: function () { return value; },
+      setValue: function (v) { value = clamp(v, 0, count); st.settled = true; a11y(); paint(); },
+      setDisabled: function (d) { disabled = !!d; rootEl.setAttribute("aria-disabled", d ? "true" : "false"); a11y(); },
+      destroy: function () { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("blur", reset); }
+    };
+  }
+
+  /* =====================================================================
+     live numbers (perfume_stats) and the pill
+     ===================================================================== */
+  var stats = {}, loaded = false, failed = false, statT = 0, lastLoad = 0;
+  function api() { return window.DKAcct; }
+  function loadStats() {
+    if (!api()) return Promise.resolve();
+    lastLoad = Date.now();
+    return DKAcct.pub("perfume_stats?select=perfume_id,n,avg,s1,s2,s3,s4,s5").then(function (rows) {
+      var m = {}; (rows || []).forEach(function (r) { m[r.perfume_id] = { n: +r.n || 0, avg: +r.avg || 0, s: [+r.s1 || 0, +r.s2 || 0, +r.s3 || 0, +r.s4 || 0, +r.s5 || 0] }; });
+      stats = m; loaded = true; failed = false; paintPills();
+    }, function () { if (!loaded) { failed = true; paintPills(); } });
+  }
+  function pillKey(id) { var s = stats[id]; return [isAr() ? 1 : 0, failed && !loaded ? "f" : "", loaded || failed ? "" : "w", s ? s.n : 0, s ? s.avg : 0].join("|"); }
+  function pillInner(id) {
+    var s = stats[id];
+    if (!loaded && !failed) return STAR_O + "<b>·</b>";
+    if (failed && !loaded) return STAR_O + "<b>–</b>";
+    if (s && s.n) return STAR_F + "<b>" + nf(s.avg.toFixed(1)) + "</b><i>" + nf(s.n) + "</i>";
+    return STAR_O + "<b>" + nf(0) + "</b>";
+  }
+  function pillAria(id) { var s = stats[id]; if (!loaded) return T("pfail"); return s && s.n ? T("p1", { a: nf(s.avg.toFixed(1)), n: nf(s.n) }) : T("p0"); }
+  function rateable(id) { try { return !!(window.__dk && __dk.rateInfo && __dk.rateInfo(id)); } catch (e) { return false; } }
+  function pill(id, big) {
+    if (!rateable(id)) return "";
+    return '<button type="button" class="rate-pill dk-noshine' + (big ? " big" : "") + '" data-rate="' + esc(id) + '" data-k="' + pillKey(id) + '" aria-label="' + esc(pillAria(id)) + '">' + pillInner(id) + '</button>';
+  }
+  function paintPills() {
+    Array.prototype.forEach.call(document.querySelectorAll(".rate-pill[data-rate]"), function (b) {
+      var id = b.dataset.rate, k = pillKey(id); if (b.dataset.k === k) return;
+      var was = +((stats[id] || {}).n || 0), had = b.dataset.k || "";
+      b.dataset.k = k; b.innerHTML = pillInner(id); b.setAttribute("aria-label", pillAria(id));
+      if (had) { b.classList.remove("tick"); void b.offsetWidth; b.classList.add("tick"); }
+    });
+  }
+  /* cards that were drawn before this file loaded */
+  function sweep() {
+    Array.prototype.forEach.call(document.querySelectorAll(".card[data-open],.card[data-sel]"), function (c) {
+      if (c.querySelector(".rate-pill")) return;
+      var id = c.dataset.open || c.dataset.sel; if (rateable(id)) c.insertAdjacentHTML("beforeend", pill(id));
+    });
+  }
+
+  /* =====================================================================
+     the rating overlay: card -> reviews
+     ===================================================================== */
+  var ov = null, box = null, viewEl = null, cur = null, mineMap = {}, lastUid = null, pending = 0, pendT = 0, busy = false, opener = null, pr = null;
+
+  function user() { return api() ? DKAcct.user() : null; }
+  function errText(er) { return String((er && er.j && (er.j.message || "")) || "") + " " + String((er && er.j && er.j.code) || "") + " " + String((er && er.message) || ""); }
+  function isMissing(er) { return !!er && (er.status === 404 || /PGRST20[25]|42P01|42883/.test(errText(er))); }
+  function needLogin(er) { return /login_required|28000/.test(errText(er)) || (er && er.status === 401); }
+
+  function build() {
+    if (ov) return;
+    ov = document.createElement("div"); ov.className = "rt-ov dk-noshine"; ov.setAttribute("aria-hidden", "true");
+    ov.innerHTML = '<div class="rt-box" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="rt-x" aria-label=""><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="rt-view"></div></div>';
+    document.body.appendChild(ov);
+    box = $(".rt-box", ov); viewEl = $(".rt-view", ov);
+    $(".rt-x", ov).addEventListener("click", close);
+    var down = false; ov.addEventListener("pointerdown", function (e) { down = e.target === ov; });
+    ov.addEventListener("click", function (e) { if (down && e.target === ov) close(); down = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ov.classList.contains("open")) close(); });
+    viewEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]"); if (!b) return;
+      var a = b.dataset.act;
+      if (a === "login") { try { DKAcct.login(); } catch (x) {} }
+      else if (a === "rate") viewCard();
+      else if (a === "post") postText();
+    });
+  }
+  function sync() { try { if (window.__dk && __dk.ovlSync) __dk.ovlSync(); } catch (e) {} }
+  function open(id) {
+    var info = null; try { info = __dk.rateInfo(id); } catch (e) {} if (!info) return;
+    build(); clearTimeout(pendT); pending = 0; busy = false;
+    opener = document.activeElement; cur = { id: id, info: info };
+    $(".rt-x", ov).setAttribute("aria-label", T("close"));
+    ov.setAttribute("aria-hidden", "false"); ov.classList.add("open"); sync();
+    if (!loaded) loadStats();
+    if (failed && !loaded) { viewSetup(); return; }
+    var u = user();
+    if (!u) { viewCard(); return; }
+    viewLoading();
+    loadMine().then(function () { if (!cur || cur.id !== id) return; if (mineMap[id]) viewReviews(); else viewCard(); });
+  }
+  function close() {
+    if (!ov) return; clearTimeout(pendT); pending = 0; busy = false; killPR();
+    ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); cur = null; sync();
+    try { if (opener && opener.focus && document.contains(opener)) opener.focus(); } catch (e) {} opener = null;
+  }
+  function killPR() { if (pr) { try { pr.destroy(); } catch (e) {} pr = null; } }
+  function setView(html) { viewEl.innerHTML = html; viewEl.classList.remove("in"); void viewEl.offsetWidth; viewEl.classList.add("in"); box.scrollTop = 0; }
+  function viewLoading() { killPR(); setView('<div class="rt-load"><i></i><i></i><i></i></div>'); }
+  function viewSetup() { killPR(); setView('<div class="rt-pane"><div class="rt-big">' + STAR_O + '</div><p class="rt-p">' + T("setup") + '</p></div>'); }
+
+  function loadMine() {
+    var u = user(); if (!u) { mineMap = {}; return Promise.resolve(); }
+    return DKAcct.rest("rpc/my_ratings", { method: "POST", body: {} }).then(function (rows) {
+      var m = {}; (rows || []).forEach(function (r) { m[r.perfume_id] = { stars: +r.stars, body: r.body || null }; }); mineMap = m;
+    }, function (er) { if (isMissing(er)) { failed = true; } });
+  }
+
+  /* ---- view 1: the rating card (page-2 card look) ---- */
+  function viewCard() {
+    killPR();
+    var id = cur.id, info = cur.info, s = stats[id], n = s ? s.n : 0;
+    setView(
+      '<div class="rt-card"><div class="rt-photo"><img alt="" draggable="false" src="' + info.pic + '"><span class="rt-scrim"></span><div class="rt-name"><small>' + T("rate_t") + '</small><h3>' + esc(info.name) + '</h3></div></div>' +
+      '<div class="rt-strip"><div class="rt-stars"></div><div class="rt-cap" aria-live="polite"><span>' + T("hint") + '</span></div><div class="rt-bar"><i></i></div></div><span class="rt-rim" aria-hidden="true"></span><span class="rt-glare" aria-hidden="true"></span></div>' +
+      '<button type="button" class="rt-link">' + (n ? T("seen", { n: nf(n) }) : T("see")) + '</button>');
+    var card = $(".rt-card", viewEl), cap = $(".rt-cap span", viewEl), bar = $(".rt-bar", viewEl);
+    pr = peekRating($(".rt-stars", viewEl), {
+      value: pending || 0, count: 5, size: 40, lift: 8, magnify: 1.15, riseDuration: 600, popScale: 1.3, showTip: true, allowClear: true, labels: TX[isAr() ? "ar" : "en"].labels,
+      activeColor: "#f2d9a0", idleColor: "#5a3a40", tipColor: "#f5ecdc", tipTextColor: "#4a0f1d", ariaLabel: T("rate_t"),
+      onChange: function (v) {
+        clearTimeout(pendT); bar.classList.remove("run"); void bar.offsetWidth;
+        if (!v) { pending = 0; cap.textContent = T("hint"); return; }
+        pending = v; cap.textContent = T("sending"); bar.classList.add("run");
+        pendT = setTimeout(function () { submit(v); }, 1000);
+      }
+    });
+    $(".rt-link", viewEl).addEventListener("click", function () { clearTimeout(pendT); pending = 0; viewReviews(); });
+    tilt(card);
+    if (pending && !user()) cap.textContent = T("need");
+  }
+  /* soft mouse tilt on the card (not while the pointer is on the stars) */
+  function tilt(card) {
+    if (reduced() || !window.matchMedia || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+    card.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      var r = card.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width * 2 - 1, ny = (e.clientY - r.top) / r.height * 2 - 1;
+      if (e.target.closest && e.target.closest(".peek-rating")) { nx *= .25; ny *= .25; }
+      card.style.setProperty("--rx", (-ny * 5).toFixed(2) + "deg"); card.style.setProperty("--ry", (nx * 6).toFixed(2) + "deg");
+      card.style.setProperty("--gx", ((nx + 1) * 50).toFixed(1) + "%"); card.style.setProperty("--gy", ((ny + 1) * 50).toFixed(1) + "%"); card.classList.add("hot");
+    });
+    card.addEventListener("pointerleave", function () { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); card.classList.remove("hot"); });
+  }
+
+  function submit(v) {
+    if (!cur || busy) return;
+    var id = cur.id, u = user();
+    if (!u) { var c = $(".rt-cap span", viewEl); if (c) c.textContent = T("need"); var b = $(".rt-bar", viewEl); if (b) b.classList.remove("run"); try { DKAcct.login(); } catch (e) {} return; }
+    busy = true; if (pr) pr.setDisabled(true);
+    DKAcct.rest("rpc/rate_perfume", { method: "POST", body: { p_id: id, p_stars: v } }).then(function (res) {
+      busy = false; pending = 0;
+      if (!cur || cur.id !== id) return;
+      if (res && res.already) { return loadMine().then(function () { if (cur && cur.id === id) viewReviews(T("already")); }); }
+      mineMap[id] = { stars: v, body: null };
+      return loadStats().then(function () { if (cur && cur.id === id) viewReviews(T("thanks")); });
+    }, function (er) {
+      busy = false; if (pr) pr.setDisabled(false);
+      var c = $(".rt-cap span", viewEl), b = $(".rt-bar", viewEl); if (b) b.classList.remove("run");
+      if (isMissing(er)) { failed = true; viewSetup(); return; }
+      if (needLogin(er)) { if (c) c.textContent = T("need"); try { DKAcct.login(); } catch (e) {} return; }
+      if (c) c.textContent = T("err");
+    });
+  }
+
+  /* ---- view 2: reviews of this perfume ---- */
+  function viewReviews(note) {
+    killPR(); clearTimeout(pendT);
+    var id = cur.id, info = cur.info, s = stats[id] || { n: 0, avg: 0, s: [0, 0, 0, 0, 0] }, u = user(), mine = u ? mineMap[id] : null;
+    var bars = "";
+    for (var k = 5; k >= 1; k--) { var c = s.s[k - 1] || 0, pc = s.n ? Math.round(c / s.n * 100) : 0; bars += '<div class="rt-brow"><span>' + nf(k) + STAR_F + '</span><span class="rt-btrack"><i style="width:' + pc + '%"></i></span><em>' + nf(c) + '</em></div>'; }
+    var yours = "";
+    if (!u) yours = '<div class="rt-mine"><p class="rt-p">' + T("login_t") + '</p><button type="button" class="rt-btn main" data-act="login">' + T("login_btn") + '</button></div>';
+    else if (!mine) yours = '<div class="rt-mine"><p class="rt-p">' + T("first") + '</p><button type="button" class="rt-btn main" data-act="rate">' + T("rate_btn") + '</button></div>';
+    else {
+      yours = '<div class="rt-mine"><div class="rt-myrow"><span>' + T("yours") + '</span><span class="rt-mystars" aria-label="' + mine.stars + ' ' + T("of5") + '"></span></div><small class="rt-sm">' + T("yours_s") + '</small>' +
+        (mine.body ? '<p class="rt-ok">' + T("posted") + '</p>' :
+          '<label class="rt-lbl" for="rtTxt">' + T("wr") + '</label><textarea id="rtTxt" class="rt-txt" rows="3" maxlength="400" placeholder="' + esc(T("ph")) + '"></textarea><div class="rt-tl"><span class="rt-cnt">' + nf(400) + '</span><button type="button" class="rt-btn main" data-act="post">' + T("post") + '</button></div><div class="rt-msg" aria-live="polite"></div>') + '</div>';
+    }
+    setView(
+      '<div class="rt-rev"><header class="rt-rh"><small>' + T("reviews_t") + '</small><h3>' + esc(info.name) + '</h3></header>' +
+      (note ? '<div class="rt-note">' + esc(note) + '</div>' : '') +
+      '<div class="rt-sum"><div class="rt-avg"><b>' + (s.n ? nf(s.avg.toFixed(1)) : "–") + '</b><span class="rt-avgs"></span><em>' + (s.n ? (s.n === 1 ? T("n1") : T("nn", { n: nf(s.n) })) : T("none")) + '</em></div><div class="rt-bars">' + bars + '</div></div>' +
+      yours + '<div class="rt-list" id="rtList"><div class="rt-load sm"><i></i><i></i><i></i></div></div></div>');
+    var avgs = $(".rt-avgs", viewEl); if (avgs) peekRatingStatic(avgs, s.avg);
+    var ms = $(".rt-mystars", viewEl); if (ms) peekRatingStatic(ms, mine ? mine.stars : 0);
+    var ta = $("#rtTxt", viewEl);
+    if (ta) ta.addEventListener("input", function () { $(".rt-cnt", viewEl).textContent = nf(400 - ta.value.length); });
+    loadReviews(id);
+  }
+  function peekRatingStatic(host, v) {
+    var h = ""; for (var i = 1; i <= 5; i++) { var f = clamp(v - (i - 1), 0, 1); h += '<span class="rs-w">' + STAR_F.replace('class="rs"', 'class="rs idle"') + '<span class="rs-f" style="width:' + Math.round(f * 100) + '%">' + STAR_F + '</span></span>'; }
+    host.innerHTML = h;
+  }
+  function loadReviews(id) {
+    DKAcct.pub("ratings?perfume_id=eq." + encodeURIComponent(id) + "&body=not.is.null&select=id,stars,body,name,created_at&order=created_at.desc&limit=40").then(function (rows) {
+      var list = $("#rtList", viewEl); if (!list || !cur || cur.id !== id) return;
+      rows = rows || [];
+      if (!rows.length) { list.innerHTML = '<p class="rt-empty">' + T("noreviews") + '</p>'; return; }
+      var owner = !!(user() && user().owner);
+      list.innerHTML = rows.map(function (r) {
+        return '<article class="rt-rv"><header><b>' + esc(r.name || "Guest") + '</b><span class="rt-rvs" data-v="' + (+r.stars || 0) + '"></span><time>' + when(r.created_at) + '</time>' +
+          (owner ? '<button type="button" class="rt-del" data-id="' + (+r.id) + '">' + T("del") + '</button>' : '') + '</header><p>' + esc(r.body) + '</p></article>';
+      }).join("");
+      Array.prototype.forEach.call(list.querySelectorAll(".rt-rvs"), function (el) { peekRatingStatic(el, +el.dataset.v); });
+      Array.prototype.forEach.call(list.querySelectorAll(".rt-del"), function (b) {
+        b.addEventListener("click", function () {
+          if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = T("sure"); setTimeout(function () { b.classList.remove("sure"); b.textContent = T("del"); }, 3000); return; }
+          b.disabled = true;
+          DKAcct.rest("ratings?id=eq." + b.dataset.id, { method: "DELETE", prefer: "return=minimal" }).then(function () { loadStats().then(function () { if (cur && cur.id === id) viewReviews(); }); }, function () { b.disabled = false; b.textContent = T("err"); });
+        });
+      });
+    }, function (er) {
+      var list = $("#rtList", viewEl); if (list) list.innerHTML = '<p class="rt-empty">' + (isMissing(er) ? T("setup") : T("err")) + '</p>';
+    });
+  }
+  function postText() {
+    var id = cur && cur.id, ta = $("#rtTxt", viewEl), msg = $(".rt-msg", viewEl), btn = viewEl.querySelector('[data-act="post"]'); if (!id || !ta || busy) return;
+    var v = ta.value.trim(); if (v.length < 2) { msg.textContent = T("short"); return; }
+    busy = true; btn.disabled = true; btn.textContent = T("posting"); msg.textContent = "";
+    DKAcct.rest("rpc/rate_text", { method: "POST", body: { p_id: id, p_body: v } }).then(function (res) {
+      busy = false; if (!cur || cur.id !== id) return;
+      if (mineMap[id]) mineMap[id].body = v;
+      viewReviews(res && res.already ? T("already") : "");
+    }, function (er) {
+      busy = false; btn.disabled = false; btn.textContent = T("post");
+      if (isMissing(er)) { viewSetup(); return; }
+      if (/bad_text/.test(errText(er))) msg.textContent = T("short"); else if (needLogin(er)) { try { DKAcct.login(); } catch (e) {} } else msg.textContent = T("err");
+    });
+  }
+
+  /* =====================================================================
+     wiring
+     ===================================================================== */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".rate-pill[data-rate]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); open(b.dataset.rate);
+  }, true);
+
+  function init() {
+    if (!api()) { setTimeout(init, 300); return; }
+    sweep(); loadStats();
+    setInterval(function () { if (!document.hidden && Date.now() - lastLoad > 20000) loadStats(); }, 5000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - lastLoad > 8000) loadStats(); });
+    /* login / logout / language changes */
+    DKAcct.on(function () {
+      var u = user(), uid = u ? u.id : null;
+      if (uid !== lastUid) { lastUid = uid; mineMap = {}; }
+      if (ov && ov.classList.contains("open") && cur) {
+        if (u && pending) { submit(pending); return; }
+        if (u && viewEl.querySelector(".rt-mine [data-act=login]")) { loadMine().then(function () { if (cur) viewReviews(); }); }
+      }
+    });
+    new MutationObserver(function () { paintPills(); if (ov && ov.classList.contains("open") && cur && $(".rt-card", viewEl)) viewCard(); else if (ov && ov.classList.contains("open") && cur && $(".rt-rev", viewEl)) viewReviews(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });
+  }
+  window.DKRate = { pill: pill, open: open, sweep: sweep, refresh: loadStats };
+  init();
 })();
 </script>
 
