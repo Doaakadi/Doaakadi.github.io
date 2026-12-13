@@ -2263,7 +2263,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.162</div>
+<div class="ver" aria-hidden="true">V.163</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3212,6 +3212,8 @@ return { create };
     return '<span class="price">' + (multi ? '<small class="fromt">' + t("from_p") + '</small> ' : '') + num(v) + '<small>' + cur() + '</small></span>';
   }
   function heartBtn(p) { return '<button class="heart' + (fav[p.id] ? ' on' : '') + '" type="button" data-fav="' + p.id + '" aria-label="' + t("fav_add") + '" title="' + t("fav_add") + '">' + HEART + '</button>'; }
+  /* live star pill (top corner). Filled in and kept fresh by parts/038.js */
+  function ratePill(p, big) { return window.DKRate ? DKRate.pill(p.id, big) : ""; }
   function acts(p) { return '<div class="acts"><button class="add" type="button" data-add="' + p.id + '">' + t("add") + '</button>' + heartBtn(p) + '</div>'; }
   function visOf(p, i) {
     if (p.d || p.plain || p.m === "g") return "";
@@ -3236,7 +3238,7 @@ return { create };
     var soon = p.m === "g";
     return '<article class="card' + (txt ? ' txt' : '') + (p.m === "g" ? ' herb' : '') + (soon ? ' soon' : '') + (p.plain ? ' plaincard' : '') + '"' + (soon ? ' aria-disabled="true"' : ' data-open="' + p.id + '" tabindex="0" role="button"') + ' aria-label="' + nm + '">' + (soon ? '<span class="soonv"><b>' + (lang === "ar" ? "سيتوفر قريباً" : "Coming soon") + '</b></span>' : '') + visOf(p, i) +
       '<h3>' + nm + (alt ? '<small>' + alt + '</small>' : '') + '</h3>' + (p.d ? '<p class="desc">' + p.d[lang] + '</p>' : '') +
-      (p.plain ? '' : '<div class="row">' + priceHtml(p) + acts(p) + '</div>') + '</article>';
+      (p.plain ? '' : '<div class="row">' + priceHtml(p) + acts(p) + '</div>') + ratePill(p) + '</article>';
   }
   var sel = null, stage3 = false;
   function itemsOf(c) { return P.filter(function (p) { return !p.empty && p.cat === c; }); }
@@ -3881,7 +3883,7 @@ return { create };
     var back = modalGift ? '<button type="button" class="pc-back" data-gview="store">' + (lang === "ar" ? "→ " : "← ") + t("back") + '</button>' : "";
     $("#pcard").innerHTML = '<button class="x pc-x" type="button" data-close aria-label="' + t("close") + '">' + XICO + '</button>' + vis +
       '<div class="pc-body">' + (p.cat === "perfumes" && p.d ? spBtn(p.id) : '') + back + tag + '<h2>' + nameOf(p) + alt + '</h2>' + (descOf(p) ? '<p class="pc-desc">' + descOf(p) + '</p>' : '') + fl + (ui ? '<div class="pc-sz">' + ui + '</div>' : '') +
-      '<div class="pc-row"><span class="price" id="pcPrice">' + modalPrice() + '</span>' + acts(p) + '</div></div>';
+      '<div class="pc-row"><span class="price" id="pcPrice">' + modalPrice() + '</span>' + acts(p) + '</div></div>' + ratePill(p, true);
     var tyslot = $("#pcard .tyrow");
     if (tyslot) {
       if (!tyNav) tyNav = window.DKGooey.create(pickType);
@@ -4038,6 +4040,12 @@ return { create };
   }
   /* account hooks (auth.js) */
   window.__dk = window.__dk || {};
+  /* star ratings (parts/038.js) need to know which products can be rated and which photo to show */
+  __dk.rateInfo = function (id) {
+    var p = find(id); if (!p || p.empty || p.plain || p.m === "g") return null;
+    if (p.cat !== "perfumes" && p.cat !== "fawhat" && p.cat !== "oils") return null;
+    return { id: p.id, cat: p.cat, en: p.en, ar: p.ar, name: nameOf(p), pic: SWAP_PICS[p.cat] || "" };
+  };
   __dk.getState = function () { return { cart: JSON.parse(JSON.stringify(cart)), fav: JSON.parse(JSON.stringify(fav)) }; };
   __dk.setState = function (c, f) {
     Object.keys(cart).forEach(function (k) { delete cart[k]; }); Object.keys(fav).forEach(function (k) { delete fav[k]; });
@@ -4051,7 +4059,7 @@ return { create };
   function openDrawer(id) {
     ["drawer", "fdrawer"].forEach(function (d) { var on = d === id; $("#" + d).classList.toggle("open", on); $("#" + d).setAttribute("aria-hidden", on ? "false" : "true"); });
     $("#veil").classList.toggle("open", !!id);
-    if (id) { try { hideComplete(); } catch (e) {} renderCart(); renderFav(); fresh($("#" + id), 1000); }
+    if (id) { renderCart(); renderFav(); fresh($("#" + id), 1000); }
     ovlSync();
   }
   function openOrder(o) {
@@ -4120,13 +4128,16 @@ return { create };
   function showComplete() {
     if (!cpill) {
       cpill = document.createElement("button"); cpill.type = "button"; cpill.id = "dkComplete"; cpill.className = "dk-complete dk-noshine";
-      cpill.innerHTML = '<span class="dk-cp-t"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      cpill.innerHTML = '<span class="dk-cp-t"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><i class="dk-cp-line" aria-hidden="true"><b></b></i>';
       document.body.appendChild(cpill);
       cpill.addEventListener("click", function () { hideComplete(); if ($("#pmodal").classList.contains("open")) closeModal(); openOrder(true); });
     }
     cpill.firstChild.textContent = t("complete"); cpill.setAttribute("aria-label", t("complete_l"));
-    cpill.classList.remove("on"); void cpill.offsetWidth; cpill.classList.add("on");
-    clearTimeout(cpT); cpT = setTimeout(hideComplete, 6000);
+    /* the little line runs for exactly 3 seconds; the button stays until it is used up (adding again restarts the 3 seconds) */
+    var ln = cpill.querySelector(".dk-cp-line b");
+    ln.style.animation = "none"; void ln.offsetWidth; ln.style.animation = "";
+    cpill.classList.add("on");
+    clearTimeout(cpT); cpT = setTimeout(hideComplete, 3000);
   }
   function copy(text, ok) {
     var done = function () { toast(ok || t("copied")); };
@@ -5374,7 +5385,7 @@ return { create };
     inv: "Please enter a valid email", fail: "Could not send the email, try again later", sent: "Code sent", demo: "Demo mode: email sending is not connected yet. Your code is", many: "Too many tries, request a new code",
     prof: "My profile", pick: "Choose your picture", upload: "Upload photo", logout: "Log out", done: "Done", cart: "Your cart and favourites are saved to your account",
     paste: "Paste", pastebad: "No copied code found. Copy the code from your email first", wel: "Welcome", welsub: "We are so happy to have you at Doaa Kadi. Your next fragrance is waiting.", wait: "s", verified: "Verified"
-  };  AR.ownerp = "لوحة المالك: الطلبات والرسائل"; EN.ownerp = "Owner panel: orders & messages"; AR.retry = "حاول مرة أخرى"; EN.retry = "Try again"; AR.ownerp = "لوحة الطلبات والرسائل (المالك)"; EN.ownerp = "Orders & messages (owner)"; AR.ownerp = "لوحة الطلبات والرسائل"; EN.ownerp = "Orders & messages panel"; AR.pcg = "الهدايا"; EN.pcg = "Gifts"; AR.pcon = "متصل الآن"; EN.pcon = "Signed in"; AR.avfail = "تعذّر حفظ الصورة في حسابك"; EN.avfail = "Could not save the picture to your account"; AR.chat = "رسائلي"; EN.chat = "My messages"; AR.msgph = "اكتب رسالتك…"; EN.msgph = "Type a message…"; AR.sendm = "إرسال"; EN.sendm = "Send"; AR.nomsg = "لا توجد رسائل بعد"; EN.nomsg = "No messages yet"; AR.neterr = "تعذّر الاتصال، حاول مرة أخرى"; EN.neterr = "Connection problem, please try again"; AR.orderno = "طلب رقم"; EN.orderno = "Order #"; AR.noorder = "لا توجد طلبات بعد"; EN.noorder = "No orders yet"; AR.tooq = "انتظر قليلاً ثم أعد المحاولة"; EN.tooq = "Please wait a moment and try again";
+  };  AR.ownerp = "لوحة المالك: الطلبات والرسائل"; EN.ownerp = "Owner panel: orders & messages"; AR.retry = "حاول مرة أخرى"; EN.retry = "Try again"; AR.ownerp = "لوحة الطلبات والرسائل (المالك)"; EN.ownerp = "Orders & messages (owner)"; AR.ownerp = "لوحة الطلبات والرسائل"; EN.ownerp = "Orders & messages panel"; AR.pcg = "الهدايا"; EN.pcg = "Gifts"; AR.pickb = "اختيار صورة"; EN.pickb = "Choose picture"; AR.gt = "هداياك"; EN.gt = "Your gifts"; AR.gfrom = "من دعاء القاضي"; EN.gfrom = "From Doaa Kadi"; AR.gnone = "لا توجد هدايا بعد"; EN.gnone = "No gifts yet"; AR.gnonesub = "الهدايا التي تقدّمها لك دعاء ستظهر هنا."; EN.gnonesub = "The gifts Doaa gives you will show up here."; AR.gcopy = "نسخ"; EN.gcopy = "Copy"; AR.gcopied = "تم نسخ الكود"; EN.gcopied = "Code copied"; AR.gused = "مستخدمة"; EN.gused = "Used"; AR.gback = "العودة للملف الشخصي"; EN.gback = "Back to profile"; AR.gload = "تعذّر تحميل الهدايا، حاول مرة أخرى"; EN.gload = "Could not load your gifts, please try again"; AR.pcon = "متصل الآن"; EN.pcon = "Signed in"; AR.avfail = "تعذّر حفظ الصورة في حسابك"; EN.avfail = "Could not save the picture to your account"; AR.chat = "رسائلي"; EN.chat = "My messages"; AR.msgph = "اكتب رسالتك…"; EN.msgph = "Type a message…"; AR.sendm = "إرسال"; EN.sendm = "Send"; AR.nomsg = "لا توجد رسائل بعد"; EN.nomsg = "No messages yet"; AR.neterr = "تعذّر الاتصال، حاول مرة أخرى"; EN.neterr = "Connection problem, please try again"; AR.orderno = "طلب رقم"; EN.orderno = "Order #"; AR.noorder = "لا توجد طلبات بعد"; EN.noorder = "No orders yet"; AR.tooq = "انتظر قليلاً ثم أعد المحاولة"; EN.tooq = "Please wait a moment and try again";
   var L = function (k) { return (root.lang === "ar" ? AR : EN)[k] || k; };
   var EMOJI = ["🌸", "🧴", "✨", "🦋", "🌙", "👑", "💎", "🌷", "🕊️", "🫧"];
   var SIL = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.7-4.6 4.2-7 8.5-7s7.8 2.4 8.5 7z"/></svg>';
@@ -5454,9 +5465,9 @@ return { create };
     }).observe(ab, { childList: true });
   })();
   bk.addEventListener("click", function () { if (bkFn) bkFn(); });
-  function setBack(fn) { ov.classList.remove("chatfull"); ov.classList.remove("locked"); bkFn = fn; bk.classList.toggle("show", !!fn); }
+  function setBack(fn, keep) { ov.classList.remove("chatfull"); ov.classList.remove("locked"); if (!keep) ov.classList.remove("pcmode"); bkFn = fn; bk.classList.toggle("show", !!fn); }
   function open(v) { ov.classList.add("open"); if (v) v(); }
-  function close() { ov.classList.remove("open"); ov.classList.remove("locked"); setTimeout(function () { if (!ov.classList.contains("open")) ov.classList.remove("chatfull"); }, 400); setBack(null); pend = null; clearInterval(poll); }
+  function close() { ov.classList.remove("open"); ov.classList.remove("locked"); setTimeout(function () { if (!ov.classList.contains("open")) { ov.classList.remove("chatfull"); ov.classList.remove("pcmode"); } }, 400); setBack(null, true); pend = null; clearInterval(poll); }
   function uiClose() { if (ov.classList.contains("locked")) return; close(); }
   $(".ax", ov).addEventListener("click", uiClose);
   var outside = false; ov.addEventListener("pointerdown", function (e) { outside = e.target === ov; });
@@ -5978,37 +5989,88 @@ return { create };
   var pcard = null;
   function niceName(em) { var n = String(em || "").split("@")[0].replace(/[._\-+]+/g, " ").replace(/\d+$/, "").trim() || String(em || ""); return n.replace(/(^|\s)(\S)/g, function (m, sp, ch) { return sp + ch.toUpperCase(); }); }
   function cardArt(av) { var u = safeImg(av); return u ? { img: u } : { html: avHTML(av) }; }
+  function killCard() { if (pcard) { try { pcard.destroy(); } catch (x) {} pcard = null; } }
+  /* the profile IS the ProfileCard (React Bits, rebuilt in plain JS): round picture, name, e-mail, and every button inside it */
   function viewProfile() {
-    var a = (P && P.avatar) || {}, e = me(); setBack(null);
-    var g = EMOJI.map(function (x, i) { return '<button type="button" style="--k:' + i + '" data-e="' + i + '" class="' + (a.e === i && !a.img ? "on" : "") + '">' + x + '</button>'; }).join("") + '<button type="button" data-e="-1" class="' + (a.e == null && !a.img ? "on" : "") + '" aria-label="default">' + SIL + '</button>';
-    ab.innerHTML = '<h3 class="dk-pch">' + L("prof") + '</h3><div id="dkpc"></div><p style="margin:10px 0 0">' + L("pick") + '</p><div class="avgrid">' + g + '</div>' +
-      '<div class="amsg" id="amsg"></div><div class="arow"><button class="abtn ghost" id="aup" type="button">' + L("upload") + '</button><button class="abtn ghost" id="aout" type="button">' + L("logout") + '</button></div>' + (P && P.is_owner ? '<a class="abtn owner" id="aown" href="dk-owner-7f3a9c2e.html" target="_blank" rel="noopener">👑 ' + L("ownerp") + '</a>' : '') + (P && P.is_owner ? '' : '<button class="abtn ghost" id="amsgs" type="button">💬 ' + L("chat") + '</button>') + '<button class="abtn ghost" id="adel" type="button">📍 ' + L("dmy") + '</button><button class="abtn" id="adone" type="button">' + L("done") + '</button><input type="file" id="afile" accept="image/*" hidden>';
-    /* the profile card (React Bits ProfileCard, rebuilt in plain JS): picture, name, e-mail, and the Gifts button */
-    if (pcard) { try { pcard.destroy(); } catch (x) {} pcard = null; }
-    if (window.DKProfileCard) {
-      var nm = niceName(e);
-      pcard = DKProfileCard.create({ name: nm + (P && P.is_owner ? " 👑" : ""), title: e, handle: "@" + (String(e).split("@")[0] || "me"), status: L("pcon"), contactText: L("pcg"), art: cardArt(a), holo: .4, glare: .5, tiltStrength: 12, parallax: 8, radius: 16,
-        onContact: function () { var m = document.querySelector("#pmodal.open [data-close]"); if (m) m.click(); var dx = document.querySelector(".drawer.open .x"); if (dx) dx.click(); close(); setTimeout(function () { if (window.dkGo) window.dkGo("gifts"); }, 380); } });
-      $("#dkpc", ab).appendChild(pcard.el);
-    } else { $("#dkpc", ab).innerHTML = '<div class="amail"></div>'; $(".amail", ab).textContent = e; }
+    var a = (P && P.avatar) || {}, e = me(), owner = !!(P && P.is_owner); setBack(null); ov.classList.add("pcmode"); killCard();
+    var g = EMOJI.map(function (x, i) { return '<button type="button" data-e="' + i + '" class="' + (a.e === i && !a.img ? "on" : "") + '">' + x + '</button>'; }).join("") + '<button type="button" data-e="-1" class="' + (a.e == null && !a.img ? "on" : "") + '" aria-label="default">' + SIL + '</button>';
+    ab.innerHTML = '<div id="dkpc"></div><input type="file" id="afile" accept="image/*" hidden>';
+    pcard = DKProfileCard.create({ name: niceName(e) + (owner ? " 👑" : ""), title: e, status: L("pcon"), art: cardArt(a), holo: .4, glare: .5, tiltStrength: 12, parallax: 8, radius: 16 });
+    pcard.slot.innerHTML =
+      '<button class="dk-pcb main" id="agifts" type="button">' + DKProfileCard.giftIcon + '<span>' + L("pcg") + '</span></button>' +
+      '<div class="dk-pcrow"><button class="dk-pcb" id="aup" type="button">' + L("upload") + '</button><button class="dk-pcb" id="apick" type="button" aria-expanded="false" aria-controls="apanel">' + L("pickb") + '</button></div>' +
+      '<div class="dk-pick" id="apanel"><div class="dk-pickin"><div class="dk-emojis">' + g + '</div></div></div>' +
+      '<div class="amsg" id="amsg"></div>' +
+      (owner ? '<a class="dk-pcb gold" id="aown" href="dk-owner-7f3a9c2e.html" target="_blank" rel="noopener">👑 ' + L("ownerp") + '</a>' : '<button class="dk-pcb" id="amsgs" type="button">💬 ' + L("chat") + '</button>') +
+      '<button class="dk-pcb" id="adel" type="button">📍 ' + L("dmy") + '</button>' +
+      '<div class="dk-pcrow"><button class="dk-pcb ghost" id="aout" type="button">' + L("logout") + '</button><button class="dk-pcb" id="adone" type="button">' + L("done") + '</button></div>';
+    $("#dkpc", ab).appendChild(pcard.el);
     function upd(av) { patchProfile({ avatar: av }).then(function () { err($("#amsg"), ""); }, function (er) { err($("#amsg"), L("avfail") + " (" + ((er && er.status) || "") + " " + ((er && er.message) || "") + ")"); }); a = av; if (pcard) pcard.setArt(cardArt(av)); refresh(); }
-    ab.querySelectorAll(".avgrid button").forEach(function (b) { b.addEventListener("click", function () { var i = +b.dataset.e; upd(i < 0 ? { e: null } : { e: i }); ab.querySelectorAll(".avgrid button").forEach(function (x) { x.classList.toggle("on", x === b); }); }); });
+    var panel = $("#apanel", ab), pickBtn = $("#apick", ab);
+    pickBtn.addEventListener("click", function () { var o = !panel.classList.contains("open"); panel.classList.toggle("open", o); pickBtn.setAttribute("aria-expanded", o ? "true" : "false"); });
+    ab.querySelectorAll(".dk-emojis button").forEach(function (b) { b.addEventListener("click", function () { var i = +b.dataset.e; upd(i < 0 ? { e: null } : { e: i }); ab.querySelectorAll(".dk-emojis button").forEach(function (x) { x.classList.toggle("on", x === b); }); }); });
     $("#aup").addEventListener("click", function () { $("#afile").click(); });
     $("#afile").addEventListener("change", function (ev) {
       var f = ev.target.files && ev.target.files[0]; if (!f) return; var r = new FileReader();
-      r.onload = function () { var im = new Image(); im.onload = function () { var s = 360, c = document.createElement("canvas"); c.width = c.height = s; var x = c.getContext("2d"), m = Math.min(im.width, im.height); x.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, s, s); upd({ img: c.toDataURL("image/jpeg", .8) }); ab.querySelectorAll(".avgrid button").forEach(function (b) { b.classList.remove("on"); }); }; im.src = r.result; };
+      r.onload = function () { var im = new Image(); im.onload = function () { var s = 360, c = document.createElement("canvas"); c.width = c.height = s; var x = c.getContext("2d"), m = Math.min(im.width, im.height); x.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, s, s); upd({ img: c.toDataURL("image/jpeg", .8) }); ab.querySelectorAll(".dk-emojis button").forEach(function (b) { b.classList.remove("on"); }); }; im.src = r.result; };
       r.readAsDataURL(f);
     });
+    $("#agifts").addEventListener("click", viewGifts);
     $("#aout").addEventListener("click", signOut); $("#adel").addEventListener("click", function () { viewDetails(null, viewProfile); }); $("#adone").addEventListener("click", close);
     if ($("#amsgs")) $("#amsgs").addEventListener("click", function () { openMyChat(viewProfile); });
     dots(unreadNow());
+  }
+  /* the Gifts card: same ProfileCard, listing the gifts the owner has given to this customer (table user_gifts, see supabase_gifts.sql) */
+  function giftDate(iso) { try { return new Date(iso).toLocaleDateString(root.lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (x) { return ""; } }
+  function copyCode(code, btn) {
+    var done = function () { var t0 = btn.textContent; btn.textContent = "✓"; setTimeout(function () { btn.textContent = L("gcopy"); }, 1300); };
+    function fallback() { var ta = document.createElement("textarea"); ta.value = code; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-999px;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (x) {} ta.remove(); }
+    try { navigator.clipboard.writeText(code).then(done, fallback); } catch (x) { fallback(); }
+  }
+  function viewGifts() {
+    setBack(viewProfile); ov.classList.add("pcmode"); killCard();
+    ab.innerHTML = '<div id="dkpc"></div>';
+    pcard = DKProfileCard.create({ name: L("gt"), title: L("gfrom"), art: { html: "🎁" }, holo: .4, glare: .5, tiltStrength: 12, parallax: 8, radius: 16 });
+    pcard.slot.innerHTML = '<div id="aglist"><div class="odots"><i></i><i></i><i></i></div></div><button class="dk-pcb" id="agback" type="button">' + L("gback") + '</button>';
+    $("#dkpc", ab).appendChild(pcard.el);
+    $("#agback").addEventListener("click", viewProfile);
+    var mine = pcard, box = $("#aglist");
+    function empty() { box.innerHTML = '<div class="dk-gempty"><b>' + L("gnone") + '</b><span>' + L("gnonesub") + '</span></div>'; }
+    rest("user_gifts?select=id,title,note,code,used,created_at&order=created_at.desc&limit=50").then(function (rows) {
+      if (pcard !== mine || !box.isConnected) return;
+      rows = (rows || []).filter(function (r) { return r && r.title; });
+      if (!rows.length) { empty(); return; }
+      box.innerHTML = '<div class="dk-glist">' + rows.map(function (r) {
+        var code = String(r.code || "").replace(/[^A-Za-z0-9_\- ]/g, "").slice(0, 32);
+        return '<div class="dk-gi' + (r.used ? " used" : "") + '"><span class="dk-gi__ic">' + DKProfileCard.giftIcon + '</span><div class="dk-gi__t">' + esc(r.title) + (r.used ? " · " + L("gused") : "") + '</div>' +
+          (r.note ? '<div class="dk-gi__n">' + esc(r.note) + '</div>' : '') +
+          (code ? '<div class="dk-gi__c"><span class="dk-gi__code">' + esc(code) + '</span><button type="button" class="dk-gi__copy" data-code="' + esc(code) + '">' + L("gcopy") + '</button></div>' : '') +
+          '<div class="dk-gi__d">' + giftDate(r.created_at) + '</div></div>';
+      }).join("") + '</div>';
+      box.querySelectorAll(".dk-gi__copy").forEach(function (b) { b.addEventListener("click", function () { copyCode(b.dataset.code, b); }); });
+    }, function (er) {
+      if (pcard !== mine || !box.isConnected) return;
+      /* table not created yet (404 / PGRST) or no rows allowed: just show the empty card; real network errors say so */
+      if (er && er.status && er.status !== 401 && (er.status === 404 || er.status === 400 || (er.j && /PGRST2|42P01/.test(String(er.j.code || ""))))) { empty(); return; }
+      box.innerHTML = '<div class="dk-gempty"><span>' + L("gload") + '</span></div>';
+    });
   }
 
   function refresh() {
     var a = sess ? (P ? P.avatar || {} : {}) : null;
     $(".lt", lb).textContent = L("login"); lb.hidden = !!sess; pb.hidden = !sess;
     pb.classList.toggle("owner", !!(P && P.is_owner)); if (!sess) pb.classList.remove("hasdot"); if (sess) { paintAv($(".av", pb), a); pb.setAttribute("aria-label", L("prof")); }
+    subs.forEach(function (f) { try { f(); } catch (e) {} });
   }
+  /* small public door for the star-rating module (parts/038.js): who is signed in, REST calls, open the login */
+  var subs = [];
+  window.DKAcct = {
+    user: function () { return sess ? { id: sess.id, email: sess.email, owner: !!(P && P.is_owner) } : null; },
+    rest: function (path, opt) { return rest(path, opt); },
+    pub: function (path) { return raw("/rest/v1/" + path); },
+    login: function () { open(viewHome); },
+    on: function (f) { subs.push(f); }
+  };
   lb.addEventListener("click", function () { open(viewHome); });
   pb.addEventListener("click", function () { open(function () { if (P) { viewProfile(); return; } ab.innerHTML = '<div class="odots"><i></i><i></i><i></i></div>'; loadProfile().then(viewProfile, function (er) { refresh(); if (!sess) viewHome(); else { ab.innerHTML = logo() + '<p style="color:#fff;font-weight:700">' + L("neterr") + '</p><p dir="ltr" style="font-size:12px;opacity:.8">' + esc((er && er.status) || "") + ' ' + esc((er && er.message) || "") + '</p><button class="abtn" id="rt" type="button">' + L("retry") + '</button>'; $("#rt").addEventListener("click", function () { pb.click(); close(); }); } }); }); });
   new MutationObserver(function () { refresh(); if (ov.classList.contains("open")) { if (sess && P && !$(".chat", ab)) viewProfile(); else if (pend) viewCode(); else if (!sess) viewHome(); } }).observe(root, { attributes: true, attributeFilter: ["lang"] });
@@ -7987,74 +8049,111 @@ html[lang=ar] .card-swap .dk-tc-title{font-size:23px;letter-spacing:0;padding-le
 </style>
 <style>
 /* ======== V.162 "Complete" pill after add-to-cart ======== */
-.dk-complete{position:fixed;z-index:75;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;height:48px;padding:0 24px;border:1px solid rgba(245,236,220,.28);border-radius:999px;background:linear-gradient(135deg,#8f1736,#561024);color:#f5ecdc;font:600 15px/1 var(--f-body,system-ui);letter-spacing:.05em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 14px 30px -10px rgba(14,4,6,.75),0 0 0 4px rgba(122,18,48,.28),inset 0 1px 0 rgba(245,236,220,.22);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,26px) scale(.88);transition:opacity .3s ease,transform .5s cubic-bezier(.22,1.25,.4,1),visibility 0s .5s}
+.dk-complete{position:fixed;z-index:75;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;height:48px;padding:0 24px 4px;border:1px solid rgba(245,236,220,.28);border-radius:999px;background:linear-gradient(135deg,#8f1736,#561024);color:#f5ecdc;font:600 15px/1 var(--f-body,system-ui);letter-spacing:.05em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 14px 30px -10px rgba(14,4,6,.75),0 0 0 4px rgba(122,18,48,.28),inset 0 1px 0 rgba(245,236,220,.22);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,26px) scale(.88);transition:opacity .3s ease,transform .5s cubic-bezier(.22,1.25,.4,1),visibility 0s .5s}
 .dk-complete.on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1);transition-delay:0s}
 .dk-complete:active{transform:translate(-50%,0) scale(.95);transition-duration:.12s}
 .dk-complete:focus-visible{outline:2px solid #f5ecdc;outline-offset:3px}
 .dk-complete svg{flex:none;transition:transform .3s}
 .dk-complete.on svg{animation:dkCpNudge 1.6s ease-in-out .5s 2}
+.dk-cp-line{position:absolute;left:24px;right:24px;bottom:7px;height:3px;border-radius:3px;background:rgba(245,236,220,.22);overflow:hidden;pointer-events:none}
+.dk-cp-line b{display:block;width:100%;height:100%;border-radius:inherit;background:#f5ecdc;transform-origin:left center;transform:scaleX(1)}
+html[lang=ar] .dk-cp-line b{transform-origin:right center}
+.dk-complete.on .dk-cp-line b{animation:dkCpLine 3s linear forwards}
+@keyframes dkCpLine{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 html[lang=ar] .dk-complete svg{transform:scaleX(-1)}
 html[lang=ar] .dk-complete.on svg{animation:none}
 @keyframes dkCpNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 @media (hover:hover){.dk-complete:hover{filter:brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){.dk-complete,.dk-complete.on{transition-duration:.01s}.dk-complete.on svg{animation:none}}
-/* ======== V.162 ProfileCard (React Bits, vanilla) — wine / cream ======== */
+/* ======== V.163 ProfileCard (React Bits, vanilla) — the whole profile screen, wine / cream ======== */
 .dk-pc{--pc-light-x:50%;--pc-light-y:50%;--pc-pointer-x:50%;--pc-pointer-y:50%;--pc-band-x:50%;--pc-band-y:50%;--pc-reach:0;--pc-rotate-x:0deg;--pc-rotate-y:0deg;--pc-shift-x:0px;--pc-shift-y:0px;--pc-tilt:0;--pc-active:0;
- --pc-frame:rgba(48,8,20,.78);--pc-frame-edge:rgba(245,236,220,.16);--pc-frame-highlight:rgba(245,236,220,.14);--pc-frame-shadow:0 22px 44px -20px rgb(0 0 0 / .85),0 6px 16px -8px rgb(0 0 0 / .55);
- --pc-tile:linear-gradient(180deg,#a01f45 0%,#5d0f25 100%);--pc-backdrop:radial-gradient(120% 95% at 50% 16%,#a01f45 0%,#6a1230 42%,#2a0711 100%);--pc-tile-edge:rgba(245,236,220,.14);--pc-tile-highlight:rgba(245,236,220,.24);--pc-tile-shadow:0 4px 10px -4px rgb(0 0 0 / .7);
- --pc-ink:#f5ecdc;--pc-muted:rgba(245,236,220,.68);--pc-hover:brightness(1.12);--pc-press:brightness(.8);--pc-shade:rgb(0 0 0 / .4);
- --pc-blend:color-dodge;--pc-holo-filter:hue-rotate(0deg);--pc-sheen:rgb(255 255 255 / .16);--pc-pattern-size:120% auto;--pc-holo-gain:1.25;--pc-holo-detail:1;
- position:relative;width:min(340px,100%);margin:0 auto 6px;perspective:1000px;touch-action:pan-y;text-align:start;-webkit-tap-highlight-color:transparent}
-.dk-pc__body{position:relative;display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:calc(var(--pc-radius) + 10px);background:var(--pc-frame);box-shadow:var(--pc-frame-shadow);transform:rotateX(var(--pc-rotate-x)) rotateY(var(--pc-rotate-y));will-change:transform}
-.dk-pc__tile{position:relative;aspect-ratio:1/1;border-radius:var(--pc-radius);background:var(--pc-backdrop);box-shadow:var(--pc-tile-shadow);overflow:hidden;isolation:isolate;clip-path:inset(0 round var(--pc-radius));-webkit-clip-path:inset(0 round var(--pc-radius))}
-@media (min-width:700px) and (min-height:900px){.dk-pc__tile{aspect-ratio:4/4.6}}
-.dk-pc__sheen,.dk-pc__holo,.dk-pc__art,.dk-pc__scrim,.dk-pc__tile-rim,.dk-pc__glare,.dk-pc__shade,.dk-pc__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.dk-pc__sheen{background:radial-gradient(farthest-corner circle at calc(var(--pc-light-x) - 10px) calc(var(--pc-light-y) - 10px),var(--pc-sheen) 0%,transparent 55%);opacity:calc(var(--pc-holo) * var(--pc-active))}
-.dk-pc__holo{--pc-spectrum:repeating-linear-gradient(0deg,hsl(2,100%,73%) 5%,hsl(53,100%,69%) 10%,hsl(93,100%,69%) 15%,hsl(176,100%,76%) 20%,hsl(228,100%,74%) 25%,hsl(260,100%,76%) 30%,hsl(2,100%,73%) 35%);
- --pc-bars:repeating-linear-gradient(-45deg,#0e152e 0%,hsl(180,10%,60%) 3.8%,hsl(180,29%,66%) 4.5%,hsl(180,10%,60%) 5.2%,#0e152e 10%,#0e152e 12%);
+ --pc-frame-edge:rgba(245,236,220,.2);--pc-frame-highlight:rgba(245,236,220,.2);
+ --pc-tile:linear-gradient(145deg,#a01f45 0%,#4d0c20 100%);--pc-backdrop:radial-gradient(130% 62% at 50% 0%,#a81f48 0%,#6c1232 46%,#2b0712 100%);
+ --pc-ink:#f5ecdc;--pc-muted:rgba(245,236,220,.7);--pc-shade:rgb(0 0 0 / .4);
+ --pc-blend:color-dodge;--pc-sheen:rgb(255 255 255 / .16);--pc-pattern-size:90px 63px;--pc-holo-gain:.85;--pc-holo-detail:1;
+ position:relative;width:min(340px,100%);margin:0 auto;perspective:1000px;touch-action:pan-y;text-align:center;color:var(--pc-ink);-webkit-tap-highlight-color:transparent}
+.dk-pc::before{content:"";position:absolute;inset:6px 8px 0;border-radius:calc(var(--pc-radius) + 10px);box-shadow:0 26px 50px -18px rgb(0 0 0 / .9),0 8px 18px -8px rgb(0 0 0 / .6);pointer-events:none}
+.dk-pc__body{position:relative;isolation:isolate;border-radius:calc(var(--pc-radius) + 10px);background:var(--pc-backdrop);transform:rotateX(var(--pc-rotate-x)) rotateY(var(--pc-rotate-y));will-change:transform;clip-path:inset(0 round calc(var(--pc-radius) + 10px));-webkit-clip-path:inset(0 round calc(var(--pc-radius) + 10px))}
+.dk-pc__dk,.dk-pc__sheen,.dk-pc__holo,.dk-pc__glare,.dk-pc__shade,.dk-pc__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+/* the "DK" pattern: always faintly there, and the foil shimmers through the same marks */
+.dk-pc__dk{z-index:0;background:#f5ecdc;opacity:.06;-webkit-mask-image:var(--pc-pattern);-webkit-mask-size:var(--pc-pattern-size);-webkit-mask-repeat:repeat;-webkit-mask-position:calc(50% - var(--pc-shift-x) * 1.5) calc(65% - var(--pc-shift-y) * 1.5);mask-image:var(--pc-pattern);mask-size:var(--pc-pattern-size);mask-repeat:repeat;mask-position:calc(50% - var(--pc-shift-x) * 1.5) calc(65% - var(--pc-shift-y) * 1.5)}
+.dk-pc__sheen{z-index:1;background:radial-gradient(farthest-corner circle at calc(var(--pc-light-x) - 10px) calc(var(--pc-light-y) - 10px),var(--pc-sheen) 0%,transparent 55%);opacity:calc(var(--pc-holo) * var(--pc-active))}
+.dk-pc__holo{--pc-spectrum:repeating-linear-gradient(0deg,hsl(345,85%,62%) 5%,hsl(28,92%,70%) 10%,hsl(44,88%,80%) 15%,hsl(352,72%,74%) 20%,hsl(330,62%,56%) 25%,hsl(12,84%,66%) 30%,hsl(345,85%,62%) 35%);
+ --pc-bars:repeating-linear-gradient(-45deg,#1c040b 0%,hsl(36,45%,68%) 3.8%,hsl(38,60%,80%) 4.5%,hsl(36,45%,68%) 5.2%,#1c040b 10%,#1c040b 12%);
  --pc-falloff:radial-gradient(farthest-corner circle at var(--pc-pointer-x) var(--pc-pointer-y),hsla(0,0%,0%,.1) 12%,hsla(0,0%,0%,.15) 20%,hsla(0,0%,0%,.25) 120%);
  z-index:1;background-image:var(--pc-spectrum),var(--pc-bars),var(--pc-falloff);background-position:0 var(--pc-band-y),var(--pc-band-x) var(--pc-band-y),center;background-size:500% 500%,300% 300%,200% 200%;background-blend-mode:color,hard-light;mix-blend-mode:var(--pc-blend);
- filter:brightness(calc(.66 + .19 * var(--pc-active))) contrast(calc(1.33 + .17 * var(--pc-active))) saturate(calc(.33 + .17 * var(--pc-active))) var(--pc-holo-filter);opacity:calc(var(--pc-holo) * var(--pc-holo-gain) * (.5 + .5 * var(--pc-active)));
+ filter:brightness(calc(.66 + .19 * var(--pc-active))) contrast(calc(1.33 + .17 * var(--pc-active))) saturate(calc(.5 + .3 * var(--pc-active)));opacity:calc(var(--pc-holo) * var(--pc-holo-gain) * (.5 + .5 * var(--pc-active)));
  -webkit-mask-image:var(--pc-pattern);-webkit-mask-size:var(--pc-pattern-size);-webkit-mask-position:calc(50% - var(--pc-shift-x) * 1.5) calc(65% - var(--pc-shift-y) * 1.5);-webkit-mask-repeat:repeat;
  mask-image:var(--pc-pattern);mask-size:var(--pc-pattern-size);mask-position:calc(50% - var(--pc-shift-x) * 1.5) calc(65% - var(--pc-shift-y) * 1.5);mask-repeat:repeat}
 .dk-pc__holo-glow,.dk-pc__holo-shift{position:absolute;inset:0;opacity:calc(var(--pc-active) * var(--pc-holo-detail))}
-.dk-pc__holo-glow{background-image:linear-gradient(45deg,hsl(176,100%,76%),hsl(228,100%,74%),hsl(260,100%,76%),hsl(2,100%,73%),hsl(53,100%,69%),hsl(93,100%,69%)),radial-gradient(circle at var(--pc-pointer-x) var(--pc-pointer-y),hsl(0,0%,70%) 0%,hsla(0,0%,30%,.2) 90%),var(--pc-grain);background-size:250% 250%,100% 100%,220px 220px;background-position:var(--pc-pointer-x) var(--pc-pointer-y),center,0 0;background-blend-mode:color-dodge;filter:brightness(calc(2 - var(--pc-reach))) contrast(calc(var(--pc-reach) + 2)) saturate(calc(.5 + var(--pc-reach)));mix-blend-mode:luminosity}
-.dk-pc__holo-shift{background-image:var(--pc-spectrum),var(--pc-bars),var(--pc-falloff);background-position:0 var(--pc-band-y),calc(var(--pc-band-x) * .4) calc(var(--pc-band-y) * .5),center;background-size:200% 300%,700% 700%,100% 100%;background-blend-mode:color,hard-light;mix-blend-mode:difference;filter:brightness(.8) contrast(1.5)}
-/* emoji / silhouette sits in front of the foil; an uploaded photo sits behind it, so the foil shimmers over the picture */
-.dk-pc__art{z-index:0;overflow:hidden;clip-path:inset(0 round var(--pc-radius));-webkit-clip-path:inset(0 round var(--pc-radius))}
-.dk-pc:not(.has-photo) .dk-pc__art{z-index:2}
-.dk-pc__emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:min(30vw,124px);line-height:1;transform:translate3d(calc(var(--pc-shift-x) * 1.8),calc(var(--pc-shift-y) * 1.8 - 14px),0);filter:drop-shadow(0 12px 16px rgb(0 0 0 / .5))}
-.dk-pc__emoji svg{width:50%;height:50%;opacity:.88}
-.dk-pc__photo{position:absolute;inset:calc(var(--pc-parallax) * -1);width:calc(100% + var(--pc-parallax) * 2);height:calc(100% + var(--pc-parallax) * 2);object-fit:cover;object-position:center;transform:translate3d(var(--pc-shift-x),var(--pc-shift-y),0);pointer-events:none;user-select:none;-webkit-user-select:none}
-.dk-pc.has-photo .dk-pc__holo{z-index:2}
-.dk-pc__scrim{z-index:3;background:linear-gradient(to top,rgb(12 2 6 / .78) 0%,rgb(12 2 6 / .72) 8%,rgb(12 2 6 / .56) 16%,rgb(12 2 6 / .38) 25%,rgb(12 2 6 / .2) 34%,rgb(12 2 6 / .07) 42%,rgb(12 2 6 / 0) 52%)}
-.dk-pc__info{position:absolute;z-index:4;inset-inline:20px;bottom:16px;color:#f5ecdc;pointer-events:none}
-.dk-pc__name{font:600 22px/1.2 var(--f-display,serif);letter-spacing:.005em;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
-.dk-pc__title{margin-top:4px;font:400 13px/1.4 var(--f-body,system-ui);color:rgba(245,236,220,.82);overflow-wrap:anywhere;unicode-bidi:plaintext}
-.dk-pc__tile-rim{z-index:5;box-shadow:inset 0 0 0 1px var(--pc-tile-edge),inset 0 1px 0 var(--pc-tile-highlight)}
-.dk-pc__footer{display:flex;align-items:center;gap:12px;min-width:0;padding:6px 14px 8px 16px}
-html[dir=rtl] .dk-pc__footer,html[lang=ar] .dk-pc__footer{padding:6px 16px 8px 14px}
-.dk-pc__avatar{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pc-tile);overflow:hidden;clip-path:circle(50%)}
-.dk-pc__avatar::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--pc-tile-edge)}
-.dk-pc__avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
-.dk-pc__mini-e{font-size:20px;line-height:1;display:grid;place-items:center}
-.dk-pc__mini-e svg{width:60%;height:60%}
-.dk-pc__meta{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
-.dk-pc__handle{overflow:hidden;font:600 14px/1.25 var(--f-body,system-ui);color:var(--pc-ink);white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext}
-.dk-pc__status{display:flex;align-items:center;gap:6px;font:400 12.5px/1.25 var(--f-body,system-ui);color:var(--pc-muted);white-space:nowrap}
-.dk-pc__status::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--pc-status);box-shadow:0 0 0 3px rgba(61,220,132,.18)}
-.dk-pc__contact{position:relative;display:flex;align-items:center;gap:7px;flex:none;height:40px;padding:0 15px;border:0;border-radius:calc(var(--pc-radius) * .75 + 2px);background:var(--pc-tile);box-shadow:inset 0 0 0 1px var(--pc-tile-edge),inset 0 1px 0 var(--pc-tile-highlight),var(--pc-tile-shadow);color:var(--pc-ink);font:600 13px/1 var(--f-body,system-ui);letter-spacing:.02em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .2s ease,transform .2s ease}
-.dk-pc__contact::after{content:"";position:absolute;inset:-4px}
-.dk-pc__contact svg{flex:none}
-.dk-pc__contact:active{filter:var(--pc-press);transform:scale(.96);transition-duration:0s}
-.dk-pc__contact:focus-visible{outline:2px solid var(--pc-ink);outline-offset:2px}
-.dk-pc__glare{background:radial-gradient(farthest-corner circle at var(--pc-light-x) var(--pc-light-y),rgb(255 255 255 / .8) 0%,rgb(255 255 255 / .36) 20%,rgb(255 255 255 / 0) 60%);mix-blend-mode:overlay;opacity:calc(var(--pc-glare) * var(--pc-active))}
-.dk-pc__shade{background:radial-gradient(farthest-corner circle at var(--pc-light-x) var(--pc-light-y),transparent 30%,var(--pc-shade) 100%);opacity:calc(var(--pc-glare) * var(--pc-tilt))}
-.dk-pc__rim{box-shadow:inset 0 0 0 1px var(--pc-frame-edge),inset 0 1px 0 var(--pc-frame-highlight)}
-@media (hover:hover){.dk-pc__contact:hover{filter:var(--pc-hover)}.dk-pc__contact:hover:active{filter:var(--pc-press)}}
-.abox h3.dk-pch{margin:0 0 12px;font-size:21px;letter-spacing:.02em}
-.dk-pcmail{display:none}
-.abox .dk-pc~p{margin-top:14px}
+.dk-pc__holo-glow{background-image:linear-gradient(45deg,hsl(345,85%,62%),hsl(28,92%,70%),hsl(44,88%,80%),hsl(352,72%,74%),hsl(330,62%,56%),hsl(12,84%,66%)),radial-gradient(circle at var(--pc-pointer-x) var(--pc-pointer-y),hsl(30,40%,72%) 0%,hsla(345,30%,30%,.2) 90%),var(--pc-grain);background-size:250% 250%,100% 100%,220px 220px;background-position:var(--pc-pointer-x) var(--pc-pointer-y),center,0 0;background-blend-mode:color-dodge,normal,overlay;mix-blend-mode:overlay;filter:brightness(1.1) contrast(1.15)}
+.dk-pc__holo-shift{background-image:var(--pc-spectrum),var(--pc-bars),var(--pc-falloff);background-position:0 var(--pc-band-y),calc(var(--pc-band-x) * .4) calc(var(--pc-band-y) * .5),center;background-size:200% 300%,700% 700%,100% 100%;background-blend-mode:color,hard-light;mix-blend-mode:difference;filter:brightness(.8) contrast(1.5) saturate(.55);opacity:.5}
+.dk-pc__content{position:relative;z-index:3;display:flex;flex-direction:column}
+.dk-pc__hero{display:flex;flex-direction:column;align-items:center;gap:0;padding:30px 22px 6px;min-width:0}
+/* the picture: ONLY this circle */
+.dk-pc__ava{position:relative;display:grid;place-items:center;flex:none;width:108px;height:108px;border-radius:50%;margin-bottom:12px;background:var(--pc-tile);border:3px solid rgba(245,236,220,.92);box-shadow:0 14px 30px -10px rgb(0 0 0 / .75),0 0 0 6px rgba(245,236,220,.1);overflow:hidden;clip-path:circle(50%);-webkit-clip-path:circle(50%);transform:translate3d(calc(var(--pc-shift-x) * .7),calc(var(--pc-shift-y) * .7),0)}
+.dk-pc__art{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;overflow:hidden}
+.dk-pc__photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;user-select:none;-webkit-user-select:none}
+.dk-pc__emoji{display:grid;place-items:center;font-size:52px;line-height:1}
+.dk-pc__emoji svg{width:56%;height:56%;opacity:.92}
+.dk-pc__name{max-width:100%;font:600 26px/1.2 var(--f-display,serif);letter-spacing:.005em;color:var(--pc-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.dk-pc__title{max-width:100%;margin-top:4px;font:400 13.5px/1.4 var(--f-body,system-ui);color:var(--pc-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.dk-pc__status{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:5px 12px;border-radius:999px;background:rgb(20 3 9 / .34);box-shadow:inset 0 0 0 1px rgba(245,236,220,.14);font:500 12.5px/1.2 var(--f-body,system-ui);color:var(--pc-muted)}
+.dk-pc__status::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--pc-status);box-shadow:0 0 0 3px rgba(61,220,132,.2)}
+.dk-pc__slot{display:flex;flex-direction:column;gap:10px;padding:16px 18px 20px;min-width:0}
+.dk-pc__glare{z-index:4;background:radial-gradient(farthest-corner circle at var(--pc-light-x) var(--pc-light-y),rgb(255 255 255 / .8) 0%,rgb(255 255 255 / .36) 20%,rgb(255 255 255 / 0) 60%);mix-blend-mode:overlay;opacity:calc(var(--pc-glare) * var(--pc-active))}
+.dk-pc__shade{z-index:4;background:radial-gradient(farthest-corner circle at var(--pc-light-x) var(--pc-light-y),transparent 30%,var(--pc-shade) 100%);opacity:calc(var(--pc-glare) * var(--pc-tilt))}
+.dk-pc__rim{z-index:5;box-shadow:inset 0 0 0 1px var(--pc-frame-edge),inset 0 1px 0 var(--pc-frame-highlight)}
+/* ---- the buttons that live inside the card ---- */
+.dk-pcb{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0;padding:8px 14px;border-radius:14px;border:1px solid rgba(245,236,220,.2);background:rgb(20 3 9 / .4);color:#f5ecdc;font:600 14px/1.25 var(--f-body,system-ui);letter-spacing:.02em;text-align:center;text-decoration:none;text-transform:none;cursor:pointer;box-shadow:inset 0 1px 0 rgba(245,236,220,.1);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .2s,border-color .2s,transform .15s,filter .2s}
+.dk-pcb::after{content:"";position:absolute;inset:-3px}
+.dk-pcb svg{flex:none}
+.dk-pcb:active{transform:scale(.97);filter:brightness(.88);transition-duration:0s}
+.dk-pcb:focus-visible{outline:2px solid #f5ecdc;outline-offset:2px}
+.dk-pcb:disabled{opacity:.55;cursor:default}
+.dk-pcb.main{min-height:52px;font-size:15.5px;border-color:rgba(245,236,220,.34);background:linear-gradient(135deg,#c42a52,#7b1431);box-shadow:0 10px 22px -10px rgb(0 0 0 / .8),inset 0 1px 0 rgba(245,236,220,.3)}
+.dk-pcb.gold{border-color:rgba(236,205,140,.55);color:#f3dcaa;background:linear-gradient(135deg,rgba(236,205,140,.16),rgba(150,100,30,.12))}
+.dk-pcb.ghost{background:transparent}
+.dk-pcb.hasdot::after{content:"";position:absolute;inset:auto;top:7px;inset-inline-end:9px;width:11px;height:11px;border-radius:50%;background:#ff3b30;border:2px solid #4b0d20;box-shadow:0 0 0 0 rgba(255,59,48,.7);animation:dotp 1.6s infinite}
+@media (hover:hover){.dk-pcb:hover{background:rgb(20 3 9 / .58);border-color:rgba(245,236,220,.4)}.dk-pcb.main:hover{background:linear-gradient(135deg,#d03259,#85173a)}.dk-pcb.ghost:hover{background:rgb(20 3 9 / .3)}}
+.dk-pcrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dk-pc .amsg{min-height:0;margin:0;font-size:13px;text-align:center;color:#ffd9d9}
+.dk-pc .amsg:empty{display:none}
+.dk-pc .amsg.ok{color:#d8ffe6}
+/* choose-a-picture drawer inside the card */
+.dk-pick{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1)}
+.dk-pick.open{grid-template-rows:1fr}
+.dk-pickin{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .38s}
+.dk-pick.open .dk-pickin{visibility:visible;transition-delay:0s}
+.dk-emojis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:2px 2px 4px}
+.dk-emojis button{display:grid;place-items:center;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid transparent;background:rgb(20 3 9 / .45);color:#f5ecdc;font-size:22px;line-height:1;cursor:pointer;transition:transform .2s,border-color .2s}
+.dk-emojis button svg{width:56%;height:56%;fill:#f5ecdc}
+.dk-emojis button.on{border-color:#f5ecdc;box-shadow:0 0 0 3px rgba(245,236,220,.25)}
+@media (hover:hover){.dk-emojis button:hover{transform:scale(1.1)}}
+/* ---- Gifts card ---- */
+.dk-glist{display:flex;flex-direction:column;gap:10px;max-height:min(44vh,330px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;text-align:start;padding:2px}
+.dk-gi{display:grid;grid-template-columns:40px minmax(0,1fr);gap:3px 12px;align-items:center;padding:12px;border-radius:14px;background:rgb(20 3 9 / .4);box-shadow:inset 0 0 0 1px rgba(245,236,220,.14)}
+.dk-gi.used{opacity:.6}
+.dk-gi__t,.dk-gi__n,.dk-gi__c,.dk-gi__d{grid-column:2}
+.dk-gi__ic{grid-column:1;grid-row:1 / span 4;align-self:start;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--pc-tile);box-shadow:inset 0 0 0 1px rgba(245,236,220,.22);color:#f5ecdc}
+.dk-gi__t{font:600 15px/1.3 var(--f-body,system-ui);color:#f5ecdc;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.dk-gi__n{font:400 13px/1.45 var(--f-body,system-ui);color:var(--pc-muted);overflow-wrap:anywhere;unicode-bidi:plaintext}
+.dk-gi__c{display:flex;align-items:center;gap:8px;margin-top:5px;min-width:0}
+.dk-gi__code{flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1px dashed rgba(245,236,220,.4);background:rgb(20 3 9 / .35);font:600 14px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:#f5ecdc;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.dk-gi__copy{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(245,236,220,.28);background:rgba(245,236,220,.1);color:#f5ecdc;font:600 12.5px/1 var(--f-body,system-ui);cursor:pointer}
+.dk-gi__copy:active{transform:scale(.95)}
+.dk-gi__d{font:400 11.5px/1.2 var(--f-body,system-ui);color:var(--pc-muted);margin-top:2px}
+.dk-gempty{padding:22px 10px 8px;text-align:center}
+.dk-gempty b{display:block;font:600 16px/1.3 var(--f-body,system-ui);color:#f5ecdc}
+.dk-gempty span{display:block;margin-top:6px;font:400 13.5px/1.5 var(--f-body,system-ui);color:var(--pc-muted)}
+.dk-pc .odots{padding:18px 0}
+/* ---- the account pop-up becomes just the card ---- */
+.aov.pcmode .abox{width:min(388px,100%);padding:14px;background:none!important;border:0;box-shadow:none;border-radius:0;text-align:center}
+.aov.pcmode .abox::before{display:none}
+.aov.pcmode .abox .ax,.aov.pcmode .abox .aback{top:28px}
+.aov.pcmode .abox .ax{left:28px!important;right:auto!important}
+.aov.pcmode .abox .aback{right:28px!important;left:auto!important}
+@media (prefers-reduced-motion:reduce){.dk-pick{transition:none}.dk-pcb{transition:none}}
 </style>
 
 <script>
@@ -8096,20 +8195,25 @@ html[dir=rtl] .dk-pc__footer,html[lang=ar] .dk-pc__footer{padding:6px 16px 8px 1
   }).observe(document.body, { childList: true });
 })();
 </script><script>
-/* ProfileCard — vanilla JS port of the React Bits ProfileCard (spring tilt, holo foil, glare, parallax), no React needed.
-   Themed wine / cream for this site. Works with mouse (hover tilt), touch (finger tilt, vertical swipe still scrolls) and keyboard (the Gifts button is a real <button>). */
+/* ProfileCard — vanilla JS port of the React Bits ProfileCard (spring tilt, foil shimmer, glare, parallax), no React needed.
+   Wine / cream for this site. The foil shows through a small "DK" pattern (instead of the original star icons).
+   The card IS the whole screen: a round picture, name, e-mail, and a slot where the buttons live.
+   Mouse = hover tilt, touch = finger tilt (vertical swipe still scrolls), keyboard = real <button>s. */
 (function () {
   var GRAIN = 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='g' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0.55 0 0 0 -0.24 0.55 0 0 0 -0.24 0.55 0 0 0 -0.24 0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>") + '")';
-  /* the foil only shows through this sparkle pattern (the "iconUrl" of the original) */
-  var PATTERN = 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><g fill='#fff'><path d='M40 16l4.5 15.5L60 36l-15.5 4.5L40 56l-4.5-15.5L20 36l15.5-4.5z'/><path d='M120 66l3.5 11.5L135 81l-11.5 3.5L120 96l-3.5-11.5L105 81l11.5-3.5z'/><path d='M132 124l2.5 8 8 2.5-8 2.5-2.5 8-2.5-8-8-2.5 8-2.5z'/><path d='M30 112l2.5 8 8 2.5-8 2.5-2.5 8-2.5-8-8-2.5 8-2.5z'/><circle cx='96' cy='22' r='3'/><circle cx='8' cy='70' r='2.5'/><circle cx='74' cy='132' r='3.5'/><circle cx='150' cy='20' r='2.5'/></g></svg>") + '")';
+  /* the foil only shows through this "DK" pattern (the "iconUrl" of the original) */
+  var DKP = "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='84' viewBox='0 0 120 84'><g fill='none' stroke='#fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'>" +
+    "<g transform='translate(8 8)'><path d='M3 3H11C19.5 3 24 8 24 14.5S19.5 26 11 26H3Z'/><path d='M32 3V26M32 15L44 3M36.5 12.5L45 26'/></g>" +
+    "<g transform='translate(66 50)'><path d='M3 3H11C19.5 3 24 8 24 14.5S19.5 26 11 26H3Z'/><path d='M32 3V26M32 15L44 3M36.5 12.5L45 26'/></g></g></svg>";
+  var PATTERN = 'url("data:image/svg+xml,' + encodeURIComponent(DKP) + '")';
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
   var GIFT = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20"/><path d="M12 8.5C10.5 8.5 8 8 8 6s2.7-2.5 4 2.5C13.3 3.5 16 4 16 6s-2.5 2.5-4 2.5z"/></svg>';
 
-  /* o: { name, title, handle, status, contactText, contactIcon, onContact, holo, glare, tiltStrength, parallax, radius, intro } */
+  /* o: { name, title, status, art:{img|html}, holo, glare, tiltStrength, parallax, radius, intro, cls } */
   function create(o) {
     o = o || {};
-    var root = el("div", "dk-pc dk-noshine"), reduced = false;
+    var root = el("div", "dk-pc dk-noshine" + (o.cls ? " " + o.cls : "")), reduced = false;
     try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     var S = { tilt: o.tiltStrength == null ? 12 : o.tiltStrength, depth: o.parallax == null ? 8 : o.parallax };
     var st = root.style;
@@ -8121,41 +8225,31 @@ html[dir=rtl] .dk-pc__footer,html[lang=ar] .dk-pc__footer{padding:6px 16px 8px 1
     st.setProperty("--pc-grain", GRAIN);
     st.setProperty("--pc-pattern", PATTERN);
 
-    var body = el("div", "dk-pc__body"), tile = el("div", "dk-pc__tile");
-    tile.appendChild(el("span", "dk-pc__sheen"));
-    var holo = el("span", "dk-pc__holo"); holo.appendChild(el("span", "dk-pc__holo-glow")); holo.appendChild(el("span", "dk-pc__holo-shift")); tile.appendChild(holo);
-    var art = el("span", "dk-pc__art"); tile.appendChild(art);
-    tile.appendChild(el("span", "dk-pc__scrim"));
-    var info = el("div", "dk-pc__info"), nm = el("div", "dk-pc__name"), tt = el("div", "dk-pc__title");
-    nm.textContent = o.name || ""; tt.textContent = o.title || ""; info.appendChild(nm); info.appendChild(tt); tile.appendChild(info);
-    tile.appendChild(el("span", "dk-pc__tile-rim"));
-    body.appendChild(tile);
-
-    var foot = el("div", "dk-pc__footer"), mini = el("span", "dk-pc__avatar"), meta = el("div", "dk-pc__meta"), hd = el("span", "dk-pc__handle"), sx = el("span", "dk-pc__status");
-    hd.textContent = o.handle || ""; sx.textContent = o.status || ""; meta.appendChild(hd); meta.appendChild(sx);
-    foot.appendChild(mini); foot.appendChild(meta);
-    var btn = null;
-    if (o.contactText) {
-      btn = el("button", "dk-pc__contact"); btn.type = "button"; btn.innerHTML = (o.contactIcon == null ? GIFT : o.contactIcon) + '<span></span>'; btn.lastChild.textContent = o.contactText;
-      btn.setAttribute("aria-label", o.contactText);
-      btn.addEventListener("click", function (e) { if (o.onContact) o.onContact(e); });
-      foot.appendChild(btn);
-    }
-    body.appendChild(foot);
+    var body = el("div", "dk-pc__body");
+    body.appendChild(el("span", "dk-pc__dk"));
+    var holo = el("span", "dk-pc__holo"); holo.appendChild(el("span", "dk-pc__holo-glow")); holo.appendChild(el("span", "dk-pc__holo-shift")); body.appendChild(holo);
+    body.appendChild(el("span", "dk-pc__sheen"));
+    var content = el("div", "dk-pc__content"), hero = el("div", "dk-pc__hero"), ava = el("div", "dk-pc__ava"), art = el("span", "dk-pc__art");
+    ava.appendChild(art); hero.appendChild(ava);
+    var nm = el("div", "dk-pc__name"), tt = el("div", "dk-pc__title"), sx = el("div", "dk-pc__status");
+    hero.appendChild(nm); hero.appendChild(tt); hero.appendChild(sx);
+    var slot = el("div", "dk-pc__slot");
+    content.appendChild(hero); content.appendChild(slot); body.appendChild(content);
     body.appendChild(el("span", "dk-pc__glare")); body.appendChild(el("span", "dk-pc__shade")); body.appendChild(el("span", "dk-pc__rim"));
     root.appendChild(body);
 
-    /* the picture: a photo (img) or an emoji / silhouette (html) */
+    function setText(n, t, s) {
+      nm.textContent = n || ""; tt.textContent = t || ""; tt.hidden = !t;
+      sx.textContent = s || ""; sx.hidden = !s;
+    }
+    setText(o.name, o.title, o.status);
+
+    /* the picture is only the small circle: a photo (img) or an emoji / silhouette (html) */
     function setArt(a) {
-      a = a || {}; art.innerHTML = ""; mini.innerHTML = "";
+      a = a || {}; art.innerHTML = "";
       root.classList.toggle("has-photo", !!a.img);
-      if (a.img) {
-        var im = el("img", "dk-pc__photo"); im.src = a.img; im.alt = ""; im.draggable = false; art.appendChild(im);
-        var m = el("img"); m.src = a.img; m.alt = ""; m.draggable = false; mini.appendChild(m);
-      } else {
-        art.appendChild(el("span", "dk-pc__emoji", a.html || ""));
-        mini.appendChild(el("span", "dk-pc__mini-e", a.html || ""));
-      }
+      if (a.img) { var im = el("img", "dk-pc__photo"); im.src = a.img; im.alt = ""; im.draggable = false; art.appendChild(im); }
+      else art.appendChild(el("span", "dk-pc__emoji", a.html || ""));
     }
     setArt(o.art);
 
@@ -8194,11 +8288,11 @@ html[dir=rtl] .dk-pc__footer,html[lang=ar] .dk-pc__footer{padding:6px 16px 8px 1
     }
     function wake() { if (raf || dead) return; last = performance.now(); raf = requestAnimationFrame(frame); }
     function aim(nx, ny, on) { x.target = clamp(nx, -1, 1); y.target = clamp(ny, -1, 1); light.target = on === false ? 0 : 1; slowUntil = 0; wake(); }
-    function aimAt(ev, k) {
+    function aimAt(ev) {
       var r = root.getBoundingClientRect(); if (!r.width || !r.height) return; measure();
       var nx = ((ev.clientX - r.left) / r.width) * 2 - 1, ny = ((ev.clientY - r.top) / r.height) * 2 - 1;
-      /* over a button the card eases off, so the button holds still under the finger / cursor and the click always lands */
-      if (ev.target && ev.target.closest && ev.target.closest("button,a")) { nx *= .3; ny *= .3; }
+      /* over a button / link / list the card eases off, so the button holds still under the finger / cursor and the click always lands */
+      if (ev.target && ev.target.closest && ev.target.closest("button,a,input,.dk-glist")) { nx *= .3; ny *= .3; }
       aim(nx, ny);
     }
     function release() { aim(0, 0, false); }
@@ -8215,7 +8309,7 @@ html[dir=rtl] .dk-pc__footer,html[lang=ar] .dk-pc__footer{padding:6px 16px 8px 1
       x.p = .62; y.p = -.55; light.p = 1; slowUntil = performance.now() + 1400; measure(); write(); wake();
     }
     return {
-      el: root, setArt: setArt, aim: aim, release: release,
+      el: root, slot: slot, setArt: setArt, setText: setText, aim: aim, release: release,
       destroy: function () { dead = true; cancelAnimationFrame(raf); if (ro) ro.disconnect(); }
     };
   }
