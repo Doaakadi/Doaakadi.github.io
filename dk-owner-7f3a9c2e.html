@@ -147,19 +147,19 @@ pre{white-space:pre-wrap;margin:12px 0 0;padding:12px 14px;border-radius:14px;ba
 .hold-button__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.hold-button{transition:background-color 160ms ease,box-shadow var(--hb-release) ease;transform:none!important}.hold-button__fill,.hold-button[data-direction=up] .hold-button__fill{clip-path:inset(0);opacity:0;transition:opacity var(--hb-release) ease}.hold-button__crest{display:none}.hold-button[data-phase=holding] .hold-button__fill,.hold-button[data-phase=done] .hold-button__fill{opacity:1;transition:opacity var(--hb-hold) linear}.hold-button__pulse{animation:none!important}.hold-button__label>span{transition:opacity 200ms ease;filter:none!important}}
 @media(max-width:520px){.tools .hold-button--md{padding:0 14px;font-size:13.5px}}
-</style></head><body>
+.stkh{margin:6px 2px 12px;font-size:14px;opacity:.75}.srow{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:10px;border-radius:16px;border:1px solid var(--line);background:#fff}.srow b{flex:1;font-size:15px}.srow em{font-style:normal;font-size:12px;color:#b3261e;font-weight:700}.sq{display:inline-flex;align-items:center;gap:6px}.sq button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--pink-soft);font-size:20px;line-height:1;cursor:pointer}.sq input{width:70px;height:38px;text-align:center;font-size:16px;border-radius:12px;border:1px solid var(--line)}.srow.ok .sq input{border-color:#2e9e5b}</style></head><body>
 
 <div id="lg" class="login"><div class="mono">DK</div><h2>لوحة الطلبات</h2><input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="email" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password"><div class="err" id="le"></div><button class="b" id="lb" type="button">دخول</button></div>
 
 <div id="app" hidden>
  <header class="top">
-  <div class="hrow"><div class="mono">DK</div><h1>الطلبات <span id="cnt" class="dot" hidden></span></h1><a class="hbtn" href="index.html">← المتجر</a><button class="hbtn" id="out" type="button">خروج</button></div>
+  <div class="hrow"><div class="mono">DK</div><h1>الطلبات <span id="cnt" class="dot" hidden></span></h1><a class="hbtn" href="index.html">← المتجر</a><button class="hbtn" id="stkBtn" type="button">المخزون</button><button class="hbtn" id="out" type="button">خروج</button></div>
   <div class="tools"><span id="bellHost"></span><span id="holdHost"></span></div>
   <div class="hint" id="hint" hidden></div>
  </header>
  <main>
   <div class="bar"><div class="chips" id="chips"></div><div class="find"><input id="q" type="search" placeholder="ابحث برقم الطلب أو الهاتف أو البريد…" autocomplete="off"></div></div>
-  <div id="list"></div>
+  <div id="list"></div><section id="stk" hidden></section>
  </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -289,7 +289,7 @@ function alertNew(kind,txt,id){
  try{if(navigator.vibrate)navigator.vibrate(kind==="order"?[120,80,120]:[90])}catch(e){}
  if(document.hidden){var n=0,t0=document.title.replace(/^🔔 /,"");clearInterval(flashT);flashT=setInterval(function(){document.title=n++%2?t0:"🔔 "+txt;if(n>12||!document.hidden){clearInterval(flashT);document.title=t0}},1000)}
 }
-var ST={new:["جديد","new"],confirmed:["تم التأكيد",""],shipping:["خرج للتوصيل",""],done:["تم التسليم","done"],cancel:["ملغي","cancel"]};
+var ST={new:["جديد","new"],confirmed:["تم التأكيد",""],done:["تم التسليم","done"],cancel:["ملغي","cancel"]};
 var PAY={paid:["✅ مدفوع بالبطاقة","paid"],pending:["⏳ بانتظار الدفع بالبطاقة","pend"],failed:["❌ فشل الدفع بالبطاقة","cancel"],mismatch:["⚠ مبلغ غير مطابق – راجع Paymob","cancel"]};
 function payBadge(o){if(o.pay_method!=="card")return "";var p=PAY[o.pay_status]||PAY.pending,amt=o.pay_status==="paid"&&o.pay_amount?" · "+esc(String(o.pay_amount))+" جنيه":"";return ' <span class="st '+p[1]+'">'+p[0]+amt+'</span>'}
 function card(o){var d=new Date(o.created_at).toLocaleString("ar-EG"),s=ST[o.status]||ST.new,u=unread[o.id]||0,ph=esc(o.phone||""),dn=o.status==="done";
@@ -297,8 +297,8 @@ function card(o){var d=new Date(o.created_at).toLocaleString("ar-EG"),s=ST[o.sta
  var wa=o.phone?'<a class="l" target="_blank" rel="noopener" href="https://wa.me/2'+ph+'">واتساب</a>':"";
  return '<article class="oc'+(o.status==="new"?" new":"")+(dn?" done":"")+'" data-id="'+o.id+'"><div class="oc-h"><div><span class="oc-no">طلب #'+o.id+'</span><span class="st '+s[1]+'">'+s[0]+'</span>'+payBadge(o)+(u?'<span class="udot">'+u+' رسالة</span>':"")+'</div><span class="oc-t">'+esc(d)+'</span></div><div class="oc-mail">'+esc(o.email)+'</div>'+
  (o.phone||loc?'<div class="row">'+(o.phone?'<a class="l" href="tel:'+ph+'">📞 '+ph+'</a>':"")+wa+loc+'</div>':"")+(o.addr?'<div class="adr">🏠 '+esc(o.addr)+'</div>':"")+'<pre>'+esc(o.body)+'</pre>'+
- '<div class="row">'+(dn?'<span class="lock">🔒 تم التسليم — الطلب مقفل</span>':'<button class="b g" data-s="confirmed" type="button">تأكيد</button><button class="b g" data-s="shipping" type="button">خرج للتوصيل</button><button class="b g" data-s="done" type="button">تم التسليم</button><button class="b r" data-s="cancel" type="button">إلغاء</button>')+'<span class="sp"></span><button class="b" data-chat="1" type="button">💬 المحادثة</button><button class="b r" data-del="1" type="button">🗑 حذف</button></div><div class="cbox" hidden></div></article>'}
-var FILTERS=[["all","الكل"],["new","جديد"],["confirmed","مؤكد"],["shipping","خرج للتوصيل"],["done","تم التسليم"],["cancel","ملغي"]];
+ '<div class="row">'+(dn?'<span class="lock">🔒 تم التسليم — الطلب مقفل</span>':'<button class="b g" data-s="confirmed" type="button">تأكيد</button><button class="b g" data-s="done" type="button">تم التسليم</button><button class="b r" data-s="cancel" type="button">إلغاء</button>')+'<span class="sp"></span><button class="b" data-chat="1" type="button">💬 المحادثة</button><button class="b r" data-del="1" type="button">🗑 حذف</button></div><div class="cbox" hidden></div></article>'}
+var FILTERS=[["all","الكل"],["new","جديد"],["confirmed","مؤكد"],["done","تم التسليم"],["cancel","ملغي"]];
 function matches(o){if(filt!=="all"&&(o.status||"new")!==filt)return false;if(!query)return true;var q=query.toLowerCase();return String(o.id).indexOf(q.replace(/^#/,""))>=0||String(o.phone||"").indexOf(q)>=0||String(o.email||"").toLowerCase().indexOf(q)>=0}
 function unreadTotal(){var n=0;for(var k in unread)n+=unread[k]||0;return n}
 function bellCount(){return orders.filter(function(o){return o.status==="new"}).length+unreadTotal()}
@@ -378,6 +378,17 @@ function setupTools(){
  hold=HoldButton($("#holdHost"),{label:"اضغط مطوّلاً لحذف الرسائل",doneLabel:"تم الحذف",hint:"اضغط مطوّلاً لمدة 4 ثوانٍ لتأكيد حذف كل الرسائل",backgroundColor:"#ffe6f1",fillColor:"#d62a7d",textColor:"#a3195f",fillTextColor:"#ffffff",size:"md",radius:14,fillDirection:"right",holdTime:4000,releaseTime:200,pressScale:.97,wave:true,waveAmplitude:6,glow:true,resetAfter:3000,onHold:onDeleteAll,
   icon:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>'});
 }
+
+/* ===================== stock: how many of every perfume are left ===================== */
+var CATALOG=[{"id":"pf1","ar":"بيور إيكلا"},{"id":"pf2","ar":"إمبر باشن"},{"id":"pf3","ar":"راديانت باور"},{"id":"pf4","ar":"ديفاين جريس"},{"id":"pf5","ar":"جولدن فيل"},{"id":"pf6","ar":"أنتيمد سبيريت"},{"id":"pf7","ar":"إنفينيت هورايزن"},{"id":"pf8","ar":"أزور بريز"},{"id":"pf9","ar":"بيلا فييستا"},{"id":"pf10","ar":"رويال عود"},{"id":"fw1","ar":"فواحة خشبية"},{"id":"fw2","ar":"فواحة سيارة"},{"id":"fw3","ar":"معطر مفارش"},{"id":"hr1","ar":"معطر الشعر"},{"id":"hr2","ar":"قطارة"},{"id":"oi1","ar":"عطر زيتي"}],stkOn=false,stkMap={},stkTm={};
+function stkSave(id,q){q=Math.max(0,Math.floor(+q||0));return rest("stock?on_conflict=pkey",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",body:[{pkey:id,qty:q}]}).then(function(){stkMap[id]=q;var r=$('.srow[data-id="'+id+'"]');if(r){r.classList.add("ok");r.querySelector("em").textContent=q<=0?"نفدت الكمية":"";setTimeout(function(){r.classList.remove("ok")},1200)}},function(){toast("تعذر الحفظ — شغّل ملف supabase_stock.sql أولاً")})}
+function stkDraw(){$("#stk").innerHTML='<p class="stkh">العدد المتبقي لكل منتج. يتناقص تلقائياً مع كل طلب، ويمكنك تعديله هنا. عند الصفر يظهر في المتجر «نفدت الكمية».</p>'+CATALOG.map(function(c){var q=stkMap[c.id];return '<div class="srow" data-id="'+c.id+'"><b>'+esc(c.ar)+'</b><em>'+(q===0?"نفدت الكمية":"")+'</em><span class="sq"><button type="button" data-d="-1" aria-label="-">−</button><input type="number" min="0" inputmode="numeric" value="'+(q==null?"":q)+'" placeholder="∞"><button type="button" data-d="1" aria-label="+">+</button></span></div>'}).join("")}
+function stkLoad(){rest("stock?select=pkey,qty").then(function(r){stkMap={};(r||[]).forEach(function(x){stkMap[x.pkey]=+x.qty});stkDraw()},function(){$("#stk").innerHTML='<p class="stkh">تعذر تحميل المخزون — شغّل ملف supabase_stock.sql في Supabase أولاً.</p>'})}
+function stkQ(row,v){var i=row.querySelector("input"),id=row.dataset.id;i.value=v;clearTimeout(stkTm[id]);stkTm[id]=setTimeout(function(){stkSave(id,v)},450)}
+$("#stk").addEventListener("click",function(e){var b=e.target.closest("button[data-d]");if(!b)return;var row=b.closest(".srow"),i=row.querySelector("input");stkQ(row,Math.max(0,(+i.value||0)+ +b.dataset.d))});
+$("#stk").addEventListener("input",function(e){var i=e.target.closest("input");if(!i)return;var row=i.closest(".srow");clearTimeout(stkTm[row.dataset.id]);stkTm[row.dataset.id]=setTimeout(function(){if(i.value!=="")stkSave(row.dataset.id,i.value)},700)});
+$("#stkBtn").onclick=function(){stkOn=!stkOn;$("#stk").hidden=!stkOn;$("#list").hidden=stkOn;$(".bar").hidden=stkOn;this.textContent=stkOn?"← الطلبات":"المخزون";if(stkOn)stkLoad()};
+
 function start(){return rest("profiles?id=eq."+sess.id+"&select=is_owner").then(function(r){if(!r[0]||!r[0].is_owner){save(null);$("#le").textContent="هذا الحساب ليس حساب المالك";throw 0}
  $("#lg").hidden=true;$("#app").hidden=false;setupTools();
  mail().then(hiText,function(){hiText("")});
