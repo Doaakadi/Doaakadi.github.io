@@ -2247,7 +2247,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 .aov.chatfull .abox .chat .cm.cl span { border-color: rgba(255, 196, 92, .75); color: #ffd58a; }
 </style>
 <style>.card .stk{position:absolute;top:10px;inset-inline-start:12px;z-index:3;font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.78);color:#4a3f35;pointer-events:none}.card .stk.o{background:#b3261e;color:#fff}.card.oos .vis,.card.oos h3,.card.oos .price{opacity:.5}.add:disabled,.add[data-oos]{opacity:.6;cursor:not-allowed}.pcstk{font-size:13px;margin:4px 0 10px;opacity:.75}.pcstk.o{color:#b3261e;font-weight:700;opacity:1}</style>
-<style>.gsw{display:flex;align-items:center;gap:10px;margin:10px 0 2px}.gsw .swlab{font-size:13px;opacity:.7}.gsw .sw{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(23,17,13,.25);cursor:pointer;padding:0}.gsw .sw.on{outline:2px solid #17110d;outline-offset:2px}.gsw .swname{font-size:13px}.gsw[hidden]{display:none}.gtog{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;border-radius:999px;border:1px solid rgba(23,17,13,.28);background:transparent;color:inherit;font:600 16px var(--f-body);cursor:pointer}.gtog i{width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s}.gtog.on i{transform:rotate(-135deg) translate(-2px,0)}</style>
+<style>.gsw{display:flex;align-items:center;gap:10px;margin:10px 0 2px}.gsw .swlab{font-size:13px;opacity:.7}.gsw .sw{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(23,17,13,.25);cursor:pointer;padding:0}.gsw .sw.on{outline:2px solid #17110d;outline-offset:2px}.gsw .swname{font-size:13px}.gsw[hidden]{display:none}.gtog{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;border-radius:999px;border:1px solid rgba(23,17,13,.28);background:transparent;color:inherit;font:600 16px var(--f-body);cursor:pointer}.gbag{display:block;width:200px;height:auto;margin:0 auto 4px}.gtog i{width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s}.gtog.on i{transform:rotate(-135deg) translate(-2px,0)}</style>
 </head>
 <body>
 
@@ -2268,7 +2268,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.195</div>
+<div class="ver" aria-hidden="true">V.196</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3720,7 +3720,7 @@ void main() {
     { id: "gk1", cat: "gifts", plain: true, en: "Make a gift", ar: "إصنع هديتك", d: { ar: "سيتم تغليف هديتك بشكل كامل ليكون قابل للإهداء", en: "Your gift will be fully wrapped, ready to give" } },
     { id: "gb1", cat: "giftitem", plain: true, en: "Makeup Bag", ar: "حقيبة ميكب", price: null, d: { ar: "دلّعي نفسك أو أهدي شخص غالي عليكِ مع حقيبة الميكب الأنيقة 💗✨\n\nحقيبة عملية وأنيقة، تجمع لكِ أغراض المكياج والعناية بكل سهولة وترتيب، وتناسب الاستخدام اليومي والسفر والمشاوير.\n\nتصميمها الجميل يخليها هدية مميزة لكل بنت تحب الأناقة والترتيب، سواء لنفسك أو لشخص تحبينه.", en: "Treat yourself, or give someone dear to you, the elegant makeup bag 💗✨\n\nA practical, stylish bag that keeps your makeup and care essentials neat and easy to find. Perfect for every day, travel and outings.\n\nIts lovely design makes it a special gift for anyone who loves elegance and order, for yourself or someone you love." } },
     { id: "gb2", cat: "giftitem", plain: true, en: "Perfume Bag", ar: "حقيبة عطور", price: null },
-    { id: "gb3", cat: "giftitem", plain: true, colors: [{ id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }, { id: "burlap", en: "Burlap", ar: "خيش", rgb: [.8, .65, .42], hex: "#c9a672" }], en: "Burlap bag", ar: "حقيبة خيش", price: null },
+    { id: "gb3", cat: "giftitem", plain: true, m: "u", colors: [{ id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }, { id: "burlap", en: "Burlap", ar: "خيش", rgb: [.8, .65, .42], hex: "#c9a672" }], en: "Burlap bag", ar: "حقيبة خيش", price: null },
   ];
 
   P.forEach(function (p) {
@@ -4633,7 +4633,8 @@ void main() {
   var gcSel = {}, gOpen = {};
   function giftItem(p) {
     var gsw = "", gtog = ""; if (p.colors) { var cur0 = gcSel[p.id] || p.colors[0].id; gtog = '<button type="button" class="gtog' + (gOpen[p.id] ? ' on' : '') + '" data-gtog="' + p.id + '">' + nameOf(p) + '<i></i></button>'; gsw = '<div class="swrow gsw" data-gsw="' + p.id + '"' + (gOpen[p.id] ? '' : ' hidden') + '><span class="swlab">' + t("colour") + '</span>' + p.colors.map(function (c) { return '<button type="button" class="sw' + (cur0 === c.id ? ' on' : '') + '" data-gsc="' + c.id + '" style="--c:' + c.hex + '" aria-label="' + (lang === "ar" ? c.ar : c.en) + '"></button>'; }).join("") + '<span class="swname">' + (lang === "ar" ? colOf(p, cur0).ar : colOf(p, cur0).en) + '</span></div>'; }
-    return '<article class="gitem"><div class="gi-b">' + (p.colors ? gtog : '<h3>' + nameOf(p) + '</h3>') + (p.d ? '<p class="gi-d">' + p.d[lang] + '</p>' : '') + gsw + '</div><div class="pc-row">' + priceHtml(p) + '<div class="acts"><button class="add" type="button" data-add="' + p.id + '">' + t("add") + '</button></div></div></article>';
+    var gim = ""; if (p.m === "u" && window.DKB && DKB.thumb) { try { var gu = DKB.thumb({ m: "u", key: "50", name: "", col: colOf(p, cur0).rgb, yaw: -.5 }); if (gu) gim = '<img class="gbag" alt="" src="' + gu + '">'; } catch (e) {} }
+    return '<article class="gitem"><div class="gi-b">' + gim + (p.colors ? gtog : '<h3>' + nameOf(p) + '</h3>') + (p.d ? '<p class="gi-d">' + p.d[lang] + '</p>' : '') + gsw + '</div><div class="pc-row">' + priceHtml(p) + '<div class="acts"><button class="add" type="button" data-add="' + p.id + '">' + t("add") + '</button></div></div></article>';
   }
   function renderGift(view) {
     modalView = view; modalId = null; modalGift = false;
@@ -4892,7 +4893,7 @@ void main() {
     var swb = tg.closest("[data-sw]"); if (swb && modalId) { modalCol = swb.dataset.sw; lightUpdate(); return; }
     var bgb = tg.closest("[data-bag]"); if (bgb && modalId) { modalBag = !modalBag; lightUpdate(); return; }
     var gtg = tg.closest("[data-gtog]"); if (gtg) { var gid = gtg.dataset.gtog; gOpen[gid] = !gOpen[gid]; gtg.classList.toggle("on", !!gOpen[gid]); var gsr = gtg.closest(".gi-b").querySelector("[data-gsw]"); if (gsr) gsr.hidden = !gOpen[gid]; return; }
-    var gsc = tg.closest("[data-gsc]"); if (gsc) { var gw = gsc.closest("[data-gsw]"), gpid = gw.dataset.gsw, gpp = find(gpid); gcSel[gpid] = gsc.dataset.gsc; gw.querySelectorAll("[data-gsc]").forEach(function (x) { x.classList.toggle("on", x === gsc); }); var gnm = gw.querySelector(".swname"), gcc = colOf(gpp, gsc.dataset.gsc); if (gnm && gcc) gnm.textContent = lang === "ar" ? gcc.ar : gcc.en; return; }
+    var gsc = tg.closest("[data-gsc]"); if (gsc) { var gw = gsc.closest("[data-gsw]"), gpid = gw.dataset.gsw, gpp = find(gpid); gcSel[gpid] = gsc.dataset.gsc; gw.querySelectorAll("[data-gsc]").forEach(function (x) { x.classList.toggle("on", x === gsc); }); var gnm = gw.querySelector(".swname"), gcc = colOf(gpp, gsc.dataset.gsc); var gbi = gw.closest(".gi-b").querySelector("img.gbag"); if (gbi && gpp.m === "u" && gcc) { try { var gu2 = DKB.thumb({ m: "u", key: "50", name: "", col: gcc.rgb, yaw: -.5 }); if (gu2) gbi.src = gu2; } catch (e) {} } if (gnm && gcc) gnm.textContent = lang === "ar" ? gcc.ar : gcc.en; return; }
     var gi = tg.closest(".gitem"); if (gi && !tg.closest("button")) { gi.classList.toggle("open"); return; }
     var gv = tg.closest("[data-gview]"); if (gv) { if (modalId && window.DKB && DKB.unmount) DKB.unmount(); renderGift(gv.dataset.gview); return; }
     var gp = tg.closest("[data-gp]"); if (gp) { openModal(gp.dataset.gp, { gift: true }); return; }
@@ -5381,6 +5382,8 @@ void main() {
     "else if(uMode==8){ vec3 Nn=nv<0.?-N:N; vec2 uv=vT*vec2(70.,46.);float chk=mod(floor(uv.x)+floor(uv.y),2.);vec2 f=fract(uv);float h=chk<.5?sin(f.x*3.1416):sin(f.y*3.1416);",
     "float v=.8+.2*h;v*=.93+.07*sin(vT.y*500.);gl_FragColor=vec4(shade(uCol*v,Nn,V,8.,0.),1.); }",
     "else if(uMode==14){ vec3 Nn=nv<0.?-N:N; vec3 t=texture2D(uTex,vT).rgb; float tl=dot(t,vec3(.33));vec3 cc=shade(t*uCol*(.8+.35*tl),Nn,V,uK,.05);cc+=min(env(reflect(-V,Nn)),vec3(1.3))*.2*(.25+.75*pow(1.-abs(nv),2.));gl_FragColor=vec4(cc,1.); }",
+    "else if(uMode==19){ vec3 Nn=nv<0.?-N:N; vec3 t=texture2D(uTex,vT).rgb; float d=.6+.4*max(dot(Nn,normalize(vec3(-.3,.5,.8))),0.); gl_FragColor=vec4(t*uCol*d,1.); }",
+    "else if(uMode==20){ vec3 Nn=nv<0.?-N:N; float d=.6+.4*max(dot(Nn,normalize(vec3(-.3,.5,.8))),0.); gl_FragColor=vec4(uCol*d,1.); }",
     "else if(uMode==15){ vec3 Nn=nv<0.?-N:N; vec3 R=reflect(-V,Nn); vec3 c=shade(uCol,Nn,V,70.,.0); c+=min(env(R),vec3(1.1))*.2*(.3+.7*pow(1.-abs(nv),2.)); gl_FragColor=vec4(c,1.); }",
     "else if(uMode==9){ vec3 Nn=nv<0.?-N:N; float an=abs(nv);float F=.05+.95*pow(1.-an,4.);vec3 R=reflect(-V,Nn);vec3 e=min(env(R),vec3(1.4));vec3 Ld=normalize(vec3(-.45,.6,.7));float d=.55+.45*max(dot(Nn,Ld),0.);",
     "vec3 c=uCol*d*(.55+.6*pow(1.-an,1.5))+e*(.06+.95*F)+vec3(1.)*pow(max(dot(R,Ld),0.),140.)*1.2;float a=min(1.,.74+.2*F+(nv<0.?.08:0.));gl_FragColor=vec4(c*a,a); }",
@@ -5695,6 +5698,12 @@ var VDATA = {"wood": "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAiabW9vdgAAAG
       blue: { col: [.5, .1109, .46875], yf: .884, k: .11, tint: [1, .92, .52], al: .54 }
     };
     GB.wood = vidB("wood"); GB.hair = vidB("blue");
+    GB.bagx = function (st, Op, Tr, C) {
+      var blk = st.col && st.col[0] < .5, bc = blk ? [.3, .3, .31] : [.98, .93, .84], sc2 = blk ? [.09, .09, .1] : [.86, .8, .68];
+      Op.push({ b: gp("bag", "bag"), M: C(0, 0, 0), mode: 19, pass: 1, col: bc, k: 1, tex: "U" });
+      Op.push({ b: gp("bag", "drawstrings"), M: C(0, 0, 0), mode: 20, pass: 1, col: sc2, k: 1 });
+      Op.push({ b: gp("bag", "side_seams"), M: C(0, 0, 0), mode: 20, pass: 1, col: blk ? [.12, .12, .13] : [.7, .6, .45], k: 1 });
+    };
 
     function mkTex() { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([225, 214, 190, 255])); return t; }
     var TX = { L: mkTex(), S: mkTex(), B: mkTex(), U: mkTex(), WD: mkTex(), CW: mkTex(), CP: mkTex(), CB: mkTex(), GD: mkTex(), V: mkTex() };
@@ -5885,7 +5894,7 @@ var VDATA = {"wood": "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAiabW9vdgAAAG
 
   /* ----- sizes: which model, how big, how full ----- */
   var SPEC = {
-    p30: { o: "std", s: .72, lvl: .55 }, p50: { o: "std", s: .86, lvl: .72 }, p100: { o: "std", s: 1, lvl: .93 },
+    p30: { o: "std", s: .72, lvl: .55 }, p50: { o: "std", s: .86, lvl: .72 }, p100: { o: "std", s: 1, lvl: .93 }, u50: { o: "bagx", s: .9, lvl: 1 },
     pt5: { o: "tst", s: .95, lvl: .8 }, pt10: { o: "tst", s: 1.2, lvl: .8 },
     pe30: { o: "e100", s: .66, lvl: .75 }, pe50: { o: "e100", s: .82, lvl: .75 }, pe100: { o: "e100", s: 1, lvl: .78 },
     l300: { o: "lin300", s: .88, lvl: 1 }, l500: { o: "lin500", s: 1, lvl: 1 }, h30: { o: "hair", s: 1, lvl: 1 }, d30: { o: "drop", s: 1, lvl: 1 },
