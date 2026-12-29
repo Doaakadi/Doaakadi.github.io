@@ -2248,6 +2248,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 </style>
 <style>.card .stk{position:absolute;top:10px;inset-inline-start:12px;z-index:3;font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.78);color:#4a3f35;pointer-events:none}.card .stk.o{background:#b3261e;color:#fff}.card.oos .vis,.card.oos h3,.card.oos .price{opacity:.5}.add:disabled,.add[data-oos]{opacity:.6;cursor:not-allowed}.pcstk{font-size:13px;margin:4px 0 10px;opacity:.75}.pcstk.o{color:#b3261e;font-weight:700;opacity:1}</style>
 <style>.gsw{display:flex;align-items:center;gap:10px;margin:10px 0 2px}.gsw .swlab{font-size:13px;opacity:.7}.gsw .sw{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(23,17,13,.25);cursor:pointer;padding:0}.gsw .sw.on{outline:2px solid #17110d;outline-offset:2px}.gsw .swname{font-size:13px}.gsw[hidden]{display:none}.gtog{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;border-radius:999px;border:1px solid rgba(23,17,13,.28);background:transparent;color:inherit;font:600 16px var(--f-body);cursor:pointer}.gbag{display:block;width:200px;height:auto;margin:0 auto 4px}.gtog i{width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s}.gtog.on i{transform:rotate(-135deg) translate(-2px,0)}</style>
+<style>html:not(.dkc) .card .stk{top:-10px;inset-inline-start:14px;padding:4px 9px;font-size:11px;background:#fffaf3;box-shadow:0 1px 4px rgba(0,0,0,.14)}</style>
 </head>
 <body>
 
@@ -2268,7 +2269,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.196</div>
+<div class="ver" aria-hidden="true">V.197</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3712,8 +3713,8 @@ void main() {
     { id: "fw1", cat: "fawhat", m: "w", u: "ml", en: "Wooden Diffuser", ar: "فواحة خشبية", pr: { "50": 250, "100": 430 }, groups: [{ k: "s", keys: ["50", "100"] }] },
     { id: "fw2", cat: "fawhat", m: "c", u: "ml", en: "Car Diffuser", ar: "فواحة سيارة", pr: { "10": 60, "15": 85 }, groups: [{ k: "s", keys: ["10", "15"] }] },
     { id: "fw3", cat: "fawhat", m: "l", u: "ml", en: "Linen Spray", ar: "معطر مفارش", pr: { "300": 75, "500": 95 }, groups: [{ k: "s", keys: ["300", "500"] }] },
-    { id: "hr1", cat: "hair", m: "h", u: "ml", en: "Hair Perfume", ar: "معطر الشعر", pr: { "30": 170 }, groups: [{ k: "s", keys: ["30"] }] },
-    { id: "hr2", cat: "hair", m: "d", u: "ml", en: "Dropper", ar: "قطارة", pr: { "30": null }, groups: [{ k: "s", keys: ["30"] }] },
+    { id: "hr1", cat: "hair", m: "h", u: "ml", en: "Hair Perfume", ar: "معطر الشعر", pr: { "30": 190 }, groups: [{ k: "s", keys: ["30"] }] },
+    { id: "hr2", cat: "hair", m: "d", u: "ml", en: "Dropper", ar: "قطارة", pr: { "30": 260 }, groups: [{ k: "s", keys: ["30"] }] },
     // oil perfume: one card, four cap colours (price and size to be set)
     { id: "oi1", cat: "oils", m: "o", u: "ml", en: "Oil Perfume", ar: "عطر زيتي", pr: { "3": 20, "30": 190 }, groups: [{ k: "s", keys: ["3", "30"] }], colors: [{ id: "purple", en: "Purple", ar: "بنفسجي", rgb: [.62, .45, .78], hex: "#9d73c7" }, { id: "blue", en: "Blue", ar: "أزرق", rgb: [.1, .2, .62], hex: "#1c34a0" }, { id: "pearl", en: "Pearl white", ar: "أبيض لؤلؤي", rgb: [.95, .95, .92], hex: "#f2f2ec" }, { id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }] },
     // gifts: one text card that opens the gift maker, and the two gift bags inside it
@@ -4542,7 +4543,7 @@ void main() {
   function stkLeft(id) { var q = stkQty(id); return q == null ? null : Math.max(0, q - stkInCart(id)); }
   function stkOut() { return lang === "ar" ? "نفدت الكمية" : "Out of stock"; }
   function stkMsg(left) { return left <= 0 ? stkOut() : (lang === "ar" ? "المتبقي فقط " + left : "Only " + left + " left"); }
-  function stkCount(q) { return q <= 0 ? stkOut() : (lang === "ar" ? "متبقي " + q : q + " left"); }
+  function stkCount(q) { if (q > 0 && !(window.__dkComputer && window.__dkComputer())) return q + "x"; return q <= 0 ? stkOut() : (lang === "ar" ? "متبقي " + q : q + " left"); }
   function applyStock() {
     if (stkBusy || !STK) return; stkBusy = 1;
     try {
