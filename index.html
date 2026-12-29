@@ -2247,7 +2247,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 .aov.chatfull .abox .chat .cm.cl span { border-color: rgba(255, 196, 92, .75); color: #ffd58a; }
 </style>
 <style>.card .stk{position:absolute;top:10px;inset-inline-start:12px;z-index:3;font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.78);color:#4a3f35;pointer-events:none}.card .stk.o{background:#b3261e;color:#fff}.card.oos .vis,.card.oos h3,.card.oos .price{opacity:.5}.add:disabled,.add[data-oos]{opacity:.6;cursor:not-allowed}.pcstk{font-size:13px;margin:4px 0 10px;opacity:.75}.pcstk.o{color:#b3261e;font-weight:700;opacity:1}</style>
-<style>.gsw{display:flex;align-items:center;gap:10px;margin:10px 0 2px}.gsw .swlab{font-size:13px;opacity:.7}.gsw .sw{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(23,17,13,.25);cursor:pointer;padding:0}.gsw .sw.on{outline:2px solid #17110d;outline-offset:2px}.gsw .swname{font-size:13px}</style>
+<style>.gsw{display:flex;align-items:center;gap:10px;margin:10px 0 2px}.gsw .swlab{font-size:13px;opacity:.7}.gsw .sw{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(23,17,13,.25);cursor:pointer;padding:0}.gsw .sw.on{outline:2px solid #17110d;outline-offset:2px}.gsw .swname{font-size:13px}.gsw[hidden]{display:none}.gtog{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;border-radius:999px;border:1px solid rgba(23,17,13,.28);background:transparent;color:inherit;font:600 16px var(--f-body);cursor:pointer}.gtog i{width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s}.gtog.on i{transform:rotate(-135deg) translate(-2px,0)}</style>
 </head>
 <body>
 
@@ -2268,7 +2268,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.194</div>
+<div class="ver" aria-hidden="true">V.195</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3690,7 +3690,7 @@ void main() {
 (function () {
   // ===== EDIT HERE: your WhatsApp number (country code, digits only) =====
   var IG_URL = "https://www.instagram.com/doaaperfumes/"; // put your Instagram page link here
-  var WA_NUMBER = "201000000000"; // Egypt: 20 + mobile number without the leading 0
+  var WA_NUMBER = "201507981007"; // Egypt: 20 + mobile number without the leading 0
   var CURRENCY = { en: "EGP", ar: "ج.م" };
 
   document.documentElement.classList.add("js");
@@ -3718,8 +3718,9 @@ void main() {
     { id: "oi1", cat: "oils", m: "o", u: "ml", en: "Oil Perfume", ar: "عطر زيتي", pr: { "3": 20, "30": 190 }, groups: [{ k: "s", keys: ["3", "30"] }], colors: [{ id: "purple", en: "Purple", ar: "بنفسجي", rgb: [.62, .45, .78], hex: "#9d73c7" }, { id: "blue", en: "Blue", ar: "أزرق", rgb: [.1, .2, .62], hex: "#1c34a0" }, { id: "pearl", en: "Pearl white", ar: "أبيض لؤلؤي", rgb: [.95, .95, .92], hex: "#f2f2ec" }, { id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }] },
     // gifts: one text card that opens the gift maker, and the two gift bags inside it
     { id: "gk1", cat: "gifts", plain: true, en: "Make a gift", ar: "إصنع هديتك", d: { ar: "سيتم تغليف هديتك بشكل كامل ليكون قابل للإهداء", en: "Your gift will be fully wrapped, ready to give" } },
-    { id: "gb1", cat: "giftitem", plain: true, colors: [{ id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }, { id: "burlap", en: "Burlap", ar: "خيش", rgb: [.8, .65, .42], hex: "#c9a672" }], en: "Makeup Bag", ar: "حقيبة ميكب", price: null, d: { ar: "دلّعي نفسك أو أهدي شخص غالي عليكِ مع حقيبة الميكب الأنيقة 💗✨\n\nحقيبة عملية وأنيقة، تجمع لكِ أغراض المكياج والعناية بكل سهولة وترتيب، وتناسب الاستخدام اليومي والسفر والمشاوير.\n\nتصميمها الجميل يخليها هدية مميزة لكل بنت تحب الأناقة والترتيب، سواء لنفسك أو لشخص تحبينه.", en: "Treat yourself, or give someone dear to you, the elegant makeup bag 💗✨\n\nA practical, stylish bag that keeps your makeup and care essentials neat and easy to find. Perfect for every day, travel and outings.\n\nIts lovely design makes it a special gift for anyone who loves elegance and order, for yourself or someone you love." } },
-    { id: "gb2", cat: "giftitem", plain: true, colors: [{ id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }, { id: "burlap", en: "Burlap", ar: "خيش", rgb: [.8, .65, .42], hex: "#c9a672" }], en: "Perfume Bag", ar: "حقيبة عطور", price: null },
+    { id: "gb1", cat: "giftitem", plain: true, en: "Makeup Bag", ar: "حقيبة ميكب", price: null, d: { ar: "دلّعي نفسك أو أهدي شخص غالي عليكِ مع حقيبة الميكب الأنيقة 💗✨\n\nحقيبة عملية وأنيقة، تجمع لكِ أغراض المكياج والعناية بكل سهولة وترتيب، وتناسب الاستخدام اليومي والسفر والمشاوير.\n\nتصميمها الجميل يخليها هدية مميزة لكل بنت تحب الأناقة والترتيب، سواء لنفسك أو لشخص تحبينه.", en: "Treat yourself, or give someone dear to you, the elegant makeup bag 💗✨\n\nA practical, stylish bag that keeps your makeup and care essentials neat and easy to find. Perfect for every day, travel and outings.\n\nIts lovely design makes it a special gift for anyone who loves elegance and order, for yourself or someone you love." } },
+    { id: "gb2", cat: "giftitem", plain: true, en: "Perfume Bag", ar: "حقيبة عطور", price: null },
+    { id: "gb3", cat: "giftitem", plain: true, colors: [{ id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }, { id: "burlap", en: "Burlap", ar: "خيش", rgb: [.8, .65, .42], hex: "#c9a672" }], en: "Burlap bag", ar: "حقيبة خيش", price: null },
   ];
 
   P.forEach(function (p) {
@@ -3793,8 +3794,8 @@ void main() {
   try { lang = localStorage.getItem("dk-lang") || (/^ar/i.test(navigator.language || "") ? "ar" : "en"); } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  Object.assign(T.en, { ty_std: "Perfume", ty_tst: "Tester", ty_eco: "Economic", eco: "Economic perfume", g: "g", bag_add: "Add a burlap bag", bag_in: "With burlap bag", gift_t: "Gift", gift_wrap: "Gift wrapped", from_store: "From the store", back: "Back", store_t: "Choose from the store", soon3d: "3D soon", mk_t: "Make a gift", colour: "Colour", gift_bags: "Gift bags", gift_pick: "Pick a perfume and we wrap it as a gift.", pack_t: "Pack / bag", plus5: "+5", gift_hint: "Your gift is ready with a ribbon" });
-  Object.assign(T.ar, { ty_std: "عطر", ty_tst: "تجرُبة العطر", ty_eco: "اقتصادي", eco: "عطر اقتصادي", g: "جم", bag_add: "أضف كيس خيش", bag_in: "مع كيس خيش", gift_t: "هدية", gift_wrap: "مغلّفة كهدية", from_store: "من المتجر", back: "رجوع", store_t: "اختاري من المتجر", soon3d: "3D قريبًا", mk_t: "إصنع هديتك", colour: "اللون", gift_bags: "حقائب الهدايا", gift_pick: "اختاري عطرًا وسنغلّفه كهدية.", pack_t: "عبوة / كيس", plus5: "+٥", gift_hint: "هديتك جاهزة بشريطة" });
+  Object.assign(T.en, { ty_std: "Perfume", ty_tst: "Tester", ty_eco: "Economic", eco: "Economic perfume", g: "g", bag_add: "Add a burlap bag", bag_in: "With burlap bag", gift_t: "Gift", gift_wrap: "Gift wrapped", from_store: "From the store", back: "Back", store_t: "Choose from the store", soon3d: "3D soon", mk_t: "Make a gift", colour: "Colour", gift_bags: "Gift bags", gift_pick: "Pick any product and we wrap it as a gift.", pack_t: "Pack / bag", plus5: "+5", gift_hint: "Your gift is ready with a ribbon" });
+  Object.assign(T.ar, { ty_std: "عطر", ty_tst: "تجرُبة العطر", ty_eco: "اقتصادي", eco: "عطر اقتصادي", g: "جم", bag_add: "أضف كيس خيش", bag_in: "مع كيس خيش", gift_t: "هدية", gift_wrap: "مغلّفة كهدية", from_store: "من المتجر", back: "رجوع", store_t: "اختاري من المتجر", soon3d: "3D قريبًا", mk_t: "إصنع هديتك", colour: "اللون", gift_bags: "حقائب الهدايا", gift_pick: "اختاري أي منتج وسنغلّفه كهدية.", pack_t: "عبوة / كيس", plus5: "+٥", gift_hint: "هديتك جاهزة بشريطة" });
   var t = function (k) { return T[lang][k] || k; };
   window.__t = t; window.__renderCart = function () { try { renderCart(); } catch (e) {} }; window.__renderShop = function () { try { if (!stage3) renderStage(); } catch (e) {} };
   window.__dkStage = function () { try { renderStage(); } catch (e) {} };
@@ -4629,22 +4630,22 @@ void main() {
     try { applyStock(); } catch (e) {}
   }
   /* gift maker: "Make a gift" card, "From the store" picker */
-  var gcSel = {};
+  var gcSel = {}, gOpen = {};
   function giftItem(p) {
-    var gsw = ""; if (p.colors) { var cur0 = gcSel[p.id] || p.colors[0].id; gsw = '<div class="swrow gsw" data-gsw="' + p.id + '"><span class="swlab">' + t("colour") + '</span>' + p.colors.map(function (c) { return '<button type="button" class="sw' + (cur0 === c.id ? ' on' : '') + '" data-gsc="' + c.id + '" style="--c:' + c.hex + '" aria-label="' + (lang === "ar" ? c.ar : c.en) + '"></button>'; }).join("") + '<span class="swname">' + (lang === "ar" ? colOf(p, cur0).ar : colOf(p, cur0).en) + '</span></div>'; }
-    return '<article class="gitem"><div class="gi-b"><h3>' + nameOf(p) + '</h3>' + (p.d ? '<p class="gi-d">' + p.d[lang] + '</p>' : '') + gsw + '</div><div class="pc-row">' + priceHtml(p) + '<div class="acts"><button class="add" type="button" data-add="' + p.id + '">' + t("add") + '</button></div></div></article>';
+    var gsw = "", gtog = ""; if (p.colors) { var cur0 = gcSel[p.id] || p.colors[0].id; gtog = '<button type="button" class="gtog' + (gOpen[p.id] ? ' on' : '') + '" data-gtog="' + p.id + '">' + nameOf(p) + '<i></i></button>'; gsw = '<div class="swrow gsw" data-gsw="' + p.id + '"' + (gOpen[p.id] ? '' : ' hidden') + '><span class="swlab">' + t("colour") + '</span>' + p.colors.map(function (c) { return '<button type="button" class="sw' + (cur0 === c.id ? ' on' : '') + '" data-gsc="' + c.id + '" style="--c:' + c.hex + '" aria-label="' + (lang === "ar" ? c.ar : c.en) + '"></button>'; }).join("") + '<span class="swname">' + (lang === "ar" ? colOf(p, cur0).ar : colOf(p, cur0).en) + '</span></div>'; }
+    return '<article class="gitem"><div class="gi-b">' + (p.colors ? gtog : '<h3>' + nameOf(p) + '</h3>') + (p.d ? '<p class="gi-d">' + p.d[lang] + '</p>' : '') + gsw + '</div><div class="pc-row">' + priceHtml(p) + '<div class="acts"><button class="add" type="button" data-add="' + p.id + '">' + t("add") + '</button></div></div></article>';
   }
   function renderGift(view) {
     modalView = view; modalId = null; modalGift = false;
     var pc = $("#pcard"), x = '<button class="x pc-x" type="button" data-close aria-label="' + t("close") + '">' + XICO + '</button>';
     pc.className = "pcard giftc solo";
     if (view === "store") {
-      var secs = [["perfumes", ["perfumes"]], ["fawhat", ["fawhat"]], ["oils", ["oils"]]], lab = { perfumes: t("cat_perfume"), fawhat: t("cat_fawhat"), oils: t("cat_oils"), herbal: t("h_herbal"), hair: t("m_hair") };
+      var secs = [["perfumes", ["perfumes"]], ["fawhat", ["fawhat"]], ["hair", ["hair"]], ["oils", ["oils"]]], lab = { perfumes: t("cat_perfume"), fawhat: t("cat_fawhat"), oils: t("cat_oils"), herbal: t("h_herbal"), hair: t("m_hair") };
       pc.innerHTML = x + '<div class="pc-body"><button type="button" class="pc-back" data-gview="make">' + (lang === "ar" ? "→ " : "← ") + t("mk_t") + '</button><h2>' + t("store_t") + '</h2><p class="pc-desc">' + t("gift_pick") + '</p>' +
         secs.map(function (s) {
           var items = P.filter(function (p) { return s[1].indexOf(p.cat) >= 0 && !p.empty; }); if (!items.length) return "";
           return '<h4 class="gsec">' + lab[s[0]] + '</h4><div class="gstore-grid">' + items.map(function (p) {
-            var ok = p.m === "p"; return '<button type="button" class="gtile' + (ok ? '' : ' soon') + '"' + (ok ? ' data-gp="' + p.id + '"' : ' disabled') + '><b>' + nameOf(p) + '</b>' + (ok ? '' : '<em>' + t("soon3d") + '</em>') + '</button>'; }).join("") + '</div>';
+            var ok = true; return '<button type="button" class="gtile' + (ok ? '' : ' soon') + '"' + (ok ? ' data-gp="' + p.id + '"' : ' disabled') + '><b>' + nameOf(p) + '</b>' + (ok ? '' : '<em>' + t("soon3d") + '</em>') + '</button>'; }).join("") + '</div>';
         }).join("") + '</div>';
     } else {
       var g = find("gk1");
@@ -4890,6 +4891,7 @@ void main() {
     if (szb && modalId) { modalKey = szb.dataset.sz; lightUpdate(true); return; }
     var swb = tg.closest("[data-sw]"); if (swb && modalId) { modalCol = swb.dataset.sw; lightUpdate(); return; }
     var bgb = tg.closest("[data-bag]"); if (bgb && modalId) { modalBag = !modalBag; lightUpdate(); return; }
+    var gtg = tg.closest("[data-gtog]"); if (gtg) { var gid = gtg.dataset.gtog; gOpen[gid] = !gOpen[gid]; gtg.classList.toggle("on", !!gOpen[gid]); var gsr = gtg.closest(".gi-b").querySelector("[data-gsw]"); if (gsr) gsr.hidden = !gOpen[gid]; return; }
     var gsc = tg.closest("[data-gsc]"); if (gsc) { var gw = gsc.closest("[data-gsw]"), gpid = gw.dataset.gsw, gpp = find(gpid); gcSel[gpid] = gsc.dataset.gsc; gw.querySelectorAll("[data-gsc]").forEach(function (x) { x.classList.toggle("on", x === gsc); }); var gnm = gw.querySelector(".swname"), gcc = colOf(gpp, gsc.dataset.gsc); if (gnm && gcc) gnm.textContent = lang === "ar" ? gcc.ar : gcc.en; return; }
     var gi = tg.closest(".gitem"); if (gi && !tg.closest("button")) { gi.classList.toggle("open"); return; }
     var gv = tg.closest("[data-gview]"); if (gv) { if (modalId && window.DKB && DKB.unmount) DKB.unmount(); renderGift(gv.dataset.gview); return; }
