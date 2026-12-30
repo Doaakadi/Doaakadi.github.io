@@ -2366,7 +2366,7 @@ html.gxon,html.gxon body{overflow:hidden!important}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.199</div>
+<div class="ver" aria-hidden="true">V.201</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -6752,17 +6752,17 @@ DKB.live = function (cv, o) {
   /* ---- 3. create account ---- */
   function viewCreate(prefill) {
     setBack(function () { viewHome(); });
-    ab.innerHTML = logo() + '<h3>' + L("newacc") + '</h3><input type="email" id="aem" autocomplete="email" inputmode="email" placeholder="' + L("email") + '"><input type="tel" id="aph" autocomplete="tel" inputmode="numeric" placeholder="' + L("phone") + '" style="margin-top:10px"><input type="password" id="apw" autocomplete="new-password" placeholder="' + L("pw") + '" style="margin-top:10px"><input type="password" id="apw2" autocomplete="new-password" placeholder="' + L("pw2") + '" style="margin-top:10px">' +
+    ab.innerHTML = logo() + '<h3>' + L("newacc") + '</h3><input type="email" id="aem" autocomplete="email" inputmode="email" placeholder="' + L("email") + '"><input type="text" id="anm" autocomplete="nickname" maxlength="24" placeholder="' + L("nm") + '" style="margin-top:10px"><input type="password" id="apw" autocomplete="new-password" placeholder="' + L("pw") + '" style="margin-top:10px"><input type="password" id="apw2" autocomplete="new-password" placeholder="' + L("pw2") + '" style="margin-top:10px">' +
       '<div class="amsg" id="amsg"></div><button class="abtn" id="asend" type="button">' + L("send") + '</button><div class="alinks"><button class="alink" id="abk" type="button">' + L("haveacc") + '</button></div>';
-    var em = $("#aem"), ph = $("#aph"), p1 = $("#apw"), p2 = $("#apw2"), m = $("#amsg"), bt = $("#asend"); em.value = prefill || ""; setTimeout(function () { em.focus(); }, 250);
+    var em = $("#aem"), ph = $("#anm"), p1 = $("#apw"), p2 = $("#apw2"), m = $("#amsg"), bt = $("#asend"); em.value = prefill || ""; setTimeout(function () { em.focus(); }, 250);
     function go() {
-      var v = em.value.trim().toLowerCase(), phn = normPhone(ph.value);
+      var v = em.value.trim().toLowerCase(), phn = ph.value.trim().replace(/\s+/g, " ");
       if (!validEmail(v)) { err(m, L("inv")); return; }
-      if (!phn) { err(m, L("phbad")); return; }
+      if (phn.length < 2 || phn.length > 24) { err(m, L("nmbad")); return; }
       if (p1.value.length < 6) { err(m, L("short")); return; }
       if (p1.value !== p2.value) { err(m, L("nomatch")); return; }
       busy(bt, 1);
-      raw("/auth/v1/signup", { method: "POST", body: { email: v, password: p1.value, data: { phone: phn } } }).then(function (j) {
+      raw("/auth/v1/signup", { method: "POST", body: { email: v, password: p1.value, data: { name: phn } } }).then(function (j) {
         busy(bt, 0);
         if (j && j.user && j.user.identities && !j.user.identities.length) { err(m, L("used")); return; }
         if (j && j.identities && !j.identities.length) { err(m, L("used")); return; }
@@ -6994,10 +6994,10 @@ DKB.live = function (cv, o) {
     close(); refresh();
     if (isNew) welcome();
     loadProfile().then(function () {
-      var pp = (phone && !P.phone) ? patchProfile({ phone: phone }).catch(function () {}) : Promise.resolve();
+      var pp = (phone && !P.name) ? patchProfile({ name: phone }).catch(function () {}) : Promise.resolve();
       mergeIn(); refresh(); checkUnread();
       /* the phone number and the location are required: ask for them now (a new account waits for the welcome to finish) */
-      pp.then(function () { if (!needDetails()) return; setTimeout(function () { if (sess && needDetails()) open(function () { viewDetails(null, null, true); }); }, isNew ? 7400 : 600); });
+      pp.then(function () {});
     }).catch(function () { P = P || { cart: {}, fav: {} }; refresh(); });
   }
   function signOut() {
@@ -7036,6 +7036,7 @@ DKB.live = function (cv, o) {
   var CHK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var PINS_SVG = PIN_SVG.replace('<svg ', '<svg width="18" height="18" ');
   AR.addrl = "كتابة العنوان"; EN.addrl = "Write the address";
+  AR.nm = "الاسم (اسم المستخدم)"; EN.nm = "Name (username)"; AR.nmbad = "اكتب اسماً من حرفين إلى ٢٤ حرفاً"; EN.nmbad = "Enter a name of 2 to 24 characters";
   AR.dp = "حدّد موقعك أو اكتب عنوانك عشان نوصّل لك الطلب"; EN.dp = "Share your location or write your address so we can deliver your order";
   AR.addrfind = "جارٍ كتابة عنوانك…"; EN.addrfind = "Finding your address…";
   AR.addrph = "الشارع، المنطقة، المدينة"; EN.addrph = "Street, area, city";
@@ -7284,7 +7285,7 @@ DKB.live = function (cv, o) {
     var a = (P && P.avatar) || {}, e = me(), owner = !!(P && P.is_owner); setBack(null); ov.classList.add("pcmode"); killCard();
     var g = EMOJI.map(function (x, i) { return '<button type="button" data-e="' + i + '" class="' + (a.e === i && !a.img ? "on" : "") + '">' + x + '</button>'; }).join("") + '<button type="button" data-e="-1" class="' + (a.e == null && !a.img ? "on" : "") + '" aria-label="default">' + SIL + '</button>';
     ab.innerHTML = '<div id="dkpc"></div><input type="file" id="afile" accept="image/*" hidden>';
-    pcard = DKProfileCard.create({ name: niceName(e) + (owner ? " 👑" : ""), title: e, status: L("pcon"), art: cardArt(a), holo: .4, glare: .5, tiltStrength: 12, parallax: 8, radius: 16 });
+    pcard = DKProfileCard.create({ name: ((P && P.name) || niceName(e)) + (owner ? " 👑" : ""), title: e, status: L("pcon"), art: cardArt(a), holo: .4, glare: .5, tiltStrength: 12, parallax: 8, radius: 16 });
     pcard.slot.innerHTML =
       '<button class="dk-pcb main" id="agifts" type="button">' + DKProfileCard.giftIcon + '<span>' + L("pcg") + '</span>' + (window.DKGiftUI ? DKGiftUI.badge() : "") + '</button>' +
       '<div class="dk-pcrow"><button class="dk-pcb" id="aup" type="button">' + L("upload") + '</button><button class="dk-pcb" id="apick" type="button" aria-expanded="false" aria-controls="apanel">' + L("pickb") + '</button></div>' +
