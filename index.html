@@ -2249,6 +2249,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <style>.card .stk{position:absolute;top:10px;inset-inline-start:12px;z-index:3;font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.78);color:#4a3f35;pointer-events:none}.card .stk.o{background:#b3261e;color:#fff}.card.oos .vis,.card.oos h3,.card.oos .price{opacity:.5}.add:disabled,.add[data-oos]{opacity:.6;cursor:not-allowed}.pcstk{font-size:13px;margin:4px 0 10px;opacity:.75}.pcstk.o{color:#b3261e;font-weight:700;opacity:1}</style>
 <style>.gsw{display:flex;align-items:center;gap:10px;margin:10px 0 2px}.gsw .swlab{font-size:13px;opacity:.7}.gsw .sw{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(23,17,13,.25);cursor:pointer;padding:0}.gsw .sw.on{outline:2px solid #17110d;outline-offset:2px}.gsw .swname{font-size:13px}.gsw[hidden]{display:none}.gtog{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;border-radius:999px;border:1px solid rgba(23,17,13,.28);background:transparent;color:inherit;font:600 16px var(--f-body);cursor:pointer}.gbag{display:block;width:200px;height:auto;margin:0 auto 4px}.gtog i{width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s}.gtog.on i{transform:rotate(-135deg) translate(-2px,0)}</style>
 <style>html:not(.dkc) .card .stk{top:-10px;inset-inline-start:14px;padding:4px 9px;font-size:11px;background:#fffaf3;box-shadow:0 1px 4px rgba(0,0,0,.14)}</style>
+<style>.szbtn.so{opacity:.45;text-decoration:line-through}</style>
 </head>
 <body>
 
@@ -4538,6 +4539,8 @@ void main() {
   /* ---------- live stock: table "stock" (pkey = perfume id, qty = how many are left); the owner edits it ---------- */
   var STK = null, stkBusy = 0, stkT = 0;
   function stkQty(id) { return STK && Object.prototype.hasOwnProperty.call(STK, id) ? STK[id] : null; }
+  function stkVq(id, sz) { return sz ? stkQty(id + "@" + sz) : null; }
+  function stkLeftK(k) { var q = pk(k), a = stkLeft(q.id), b = null; if (q.sz) { var vq = stkVq(q.id, q.sz); if (vq != null) { var n = 0; Object.keys(cart).forEach(function (x) { var y = pk(x); if (y.id === q.id && y.sz === q.sz) n += cart[x]; }); b = Math.max(0, vq - n); } } return a == null ? b : (b == null ? a : Math.min(a, b)); }
   function stkInCart(id) { var n = 0; Object.keys(cart).forEach(function (k) { if (pk(k).id === id) n += cart[k]; }); return n; }
   function stkLeft(id) { var q = stkQty(id); return q == null ? null : Math.max(0, q - stkInCart(id)); }
   function stkOut() { return lang === "ar" ? "نفدت الكمية" : "Out of stock"; }
@@ -4559,7 +4562,7 @@ void main() {
       });
       if (modalId) {
         var mp = find(modalId), pc = $("#pcard"); if (mp && pc) {
-          var q2 = stkQty(mp.id), ad2 = pc.querySelector("[data-add]"), el = $("#pcStk");
+          var q2 = stkQty(mp.id), vq2 = stkVq(mp.id, modalKey); if (vq2 != null) q2 = q2 == null ? vq2 : Math.min(q2, vq2); pc.querySelectorAll(".szbtn[data-sz]").forEach(function (sb) { var sv = stkVq(mp.id, sb.dataset.sz); sb.classList.toggle("so", sv != null && sv <= 0); }); var ad2 = pc.querySelector("[data-add]"), el = $("#pcStk");
           if (q2 == null) { if (el) el.remove(); if (ad2 && ad2.dataset.oos) { ad2.disabled = false; delete ad2.dataset.oos; ad2.textContent = t("add"); } }
           else {
             if (!el && ad2) { el = document.createElement("div"); el.id = "pcStk"; el.className = "pcstk"; var hostEl = ad2.parentNode; hostEl.parentNode.insertBefore(el, hostEl); }
@@ -4584,6 +4587,7 @@ void main() {
   window.__dk = window.__dk || {};
   __dk.stockList = function () { return P.filter(function (p) { return !p.empty && !p.plain && p.m !== "g" && p.cat !== "giftitem" && p.cat !== "gifts"; }).map(function (p) { return { id: p.id, en: p.en, ar: p.ar, cat: p.cat }; }); };
   __dk.loadStock = loadStock;
+  __dk.stockVars = function () { var o = {}; P.forEach(function (p) { if (p.pr && p.m !== "g" && !p.plain && p.cat !== "giftitem") o[p.id] = Object.keys(p.pr); }); return o; };
   function mkKey() { var p = find(modalId); if (!p) return ""; var k = modalId; if (hasSizes(p)) k += "@" + modalKey; if (modalBag && p.bagOk) k += "^b"; if (p.colors && modalCol) k += "!" + modalCol; if (modalGift && p.m === "p") k += "$g"; return k; }
   function modalPrice() { var p = find(modalId), v = p ? priceOfKey(mkKey(), p) : null; return v == null ? t("na") : num(v) + '<small>' + cur() + '</small>'; }
   var colRGB = function (p) { var c = colOf(p, modalCol); return c ? c.rgb : null; };
@@ -4901,7 +4905,7 @@ void main() {
     if (b && hasSizes(find(b.dataset.add)) && !b.closest("#pcard")) { var fd = b.dataset.add; try { openDrawer(null); } catch (x) {} openModal(fd); return; }
     if (b) {
       var ak = modalId && b.closest("#pcard") ? mkKey() : b.dataset.add; if (b.closest(".gitem")) { var gq = find(b.dataset.add); if (gq && gq.colors) ak = gq.id + "!" + (gcSel[gq.id] || gq.colors[0].id); }
-      var sl = stkLeft(pk(ak).id); if (sl !== null && sl <= 0) { toast(stkMsg(sl)); return; }
+      var sl = stkLeftK(ak); if (sl !== null && sl <= 0) { toast(stkMsg(sl)); return; }
       cart[ak] = (cart[ak] || 0) + 1; save(); renderCart();
       b.classList.add("done"); b.textContent = t("added"); setTimeout(function () { b.classList.remove("done"); b.textContent = t("add"); }, 1200);
       chime();
@@ -4917,7 +4921,7 @@ void main() {
       return;
     }
     var q = tg.closest("[data-q]");
-    if (q) { var id = q.dataset.id; if (Number(q.dataset.q) > 0) { var ql = stkLeft(pk(id).id); if (ql !== null && ql <= 0) { toast(stkMsg(ql)); return; } } cart[id] = (cart[id] || 0) + Number(q.dataset.q); if (cart[id] <= 0) delete cart[id]; save(); renderCart(); return; }
+    if (q) { var id = q.dataset.id; if (Number(q.dataset.q) > 0) { var ql = stkLeftK(id); if (ql !== null && ql <= 0) { toast(stkMsg(ql)); return; } } cart[id] = (cart[id] || 0) + Number(q.dataset.q); if (cart[id] <= 0) delete cart[id]; save(); renderCart(); return; }
     var rm = tg.closest("[data-rm]");
     if (rm) { delete cart[rm.dataset.rm]; save(); renderCart(); return; }
     var bn = tg.closest("[data-sel]");
