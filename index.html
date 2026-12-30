@@ -6752,9 +6752,9 @@ DKB.live = function (cv, o) {
   /* ---- 3. create account ---- */
   function viewCreate(prefill) {
     setBack(function () { viewHome(); });
-    ab.innerHTML = logo() + '<h3>' + L("newacc") + '</h3><input type="email" id="aem" autocomplete="email" inputmode="email" placeholder="' + L("email") + '"><input type="text" id="anm" autocomplete="nickname" maxlength="24" placeholder="' + L("nm") + '" style="margin-top:10px"><input type="password" id="apw" autocomplete="new-password" placeholder="' + L("pw") + '" style="margin-top:10px"><input type="password" id="apw2" autocomplete="new-password" placeholder="' + L("pw2") + '" style="margin-top:10px">' +
+    ab.innerHTML = logo() + '<h3>' + L("newacc") + '</h3><input type="text" id="anm" autocomplete="nickname" maxlength="24" placeholder="' + L("nm") + '"><input type="email" id="aem" autocomplete="email" inputmode="email" placeholder="' + L("email") + '" style="margin-top:10px"><input type="password" id="apw" autocomplete="new-password" placeholder="' + L("pw") + '" style="margin-top:10px"><input type="password" id="apw2" autocomplete="new-password" placeholder="' + L("pw2") + '" style="margin-top:10px">' +
       '<div class="amsg" id="amsg"></div><button class="abtn" id="asend" type="button">' + L("send") + '</button><div class="alinks"><button class="alink" id="abk" type="button">' + L("haveacc") + '</button></div>';
-    var em = $("#aem"), ph = $("#anm"), p1 = $("#apw"), p2 = $("#apw2"), m = $("#amsg"), bt = $("#asend"); em.value = prefill || ""; setTimeout(function () { em.focus(); }, 250);
+    var em = $("#aem"), ph = $("#anm"), p1 = $("#apw"), p2 = $("#apw2"), m = $("#amsg"), bt = $("#asend"); em.value = prefill || ""; setTimeout(function () { (prefill ? em : ph).focus(); }, 250);
     function go() {
       var v = em.value.trim().toLowerCase(), phn = ph.value.trim().replace(/\s+/g, " ");
       if (!validEmail(v)) { err(m, L("inv")); return; }
