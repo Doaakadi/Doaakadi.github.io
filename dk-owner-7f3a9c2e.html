@@ -187,7 +187,7 @@ pre{white-space:pre-wrap;margin:12px 0 0;padding:12px 14px;border-radius:14px;ba
 
 <div id="app" hidden>
  <header class="top">
-  <div class="hrow"><div class="mono">DK</div><h1>الطلبات <span id="cnt" class="dot" hidden></span></h1><a class="hbtn" href="index.html">← المتجر</a><button class="hbtn" id="stkBtn" type="button">المخزون</button><button class="hbtn" id="gftBtn" type="button">هدايا</button><button class="hbtn" id="out" type="button">خروج</button></div>
+  <div class="hrow"><div class="mono">DK</div><h1>الطلبات <span id="cnt" class="dot" hidden></span></h1><a class="hbtn" href="index.html">← المتجر</a><button class="hbtn" id="stkBtn" type="button">المخزون</button><button class="hbtn" id="gftBtn" type="button">هدايا</button></div>
   <div class="tools"><span id="bellHost"></span><span id="holdHost"></span></div>
   <div class="hint" id="hint" hidden></div>
  </header>
@@ -217,7 +217,6 @@ function mail(){if(sess&&sess.e)return Promise.resolve(sess.e);return tok().then
 function login(){var e=$("#em").value.trim().toLowerCase(),p=$("#pw").value;$("#le").textContent="";$("#lb").disabled=true;
  raw("/auth/v1/token?grant_type=password",{method:"POST",body:{email:e,password:p}}).then(function(j){save({a:j.access_token,r:j.refresh_token,x:Date.now()+j.expires_in*1000,id:j.user.id,e:e});hiShow();hiText(e);return start()}).catch(function(){hiHide(true);$("#le").textContent=$("#le").textContent||"البريد أو كلمة المرور غير صحيحة"}).then(function(){$("#lb").disabled=false})}
 $("#lb").onclick=login;$("#pw").onkeydown=function(e){if(e.key==="Enter")login()};
-$("#out").onclick=function(){save(null);location.reload()};
 
 /* ===================== calm sound (Web Audio): soft bell notes, low volume, slow fade ===================== */
 var ctx=null,master=null;
@@ -432,12 +431,12 @@ function gAgo(iso){if(!iso)return "لم يظهر بعد";var m=Math.max(0,Math.r
 function gAr(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
 function gName(id){var c=CATALOG.filter(function(x){return x.id===id})[0];return c?c.ar:id}
 function gText(t,pid,sz,pct,code){if(t==="perfume")return "عطر مجاني: "+gName(pid)+" "+vLab(sz,pid);if(t==="discount")return "خصم "+gAr(pct)+"٪ على العطر القادم";return "كود خصم "+gAr(pct)+"٪ ("+code+")"}
-function gUsersFiltered(){var q=gQ.trim().toLowerCase();return gUsers.filter(function(u){if(gFil==="on"&&!u.online)return false;if(gFil==="one"&&u.login_count!==1)return false;return !q||String(u.email||"").toLowerCase().indexOf(q)>-1||String(u.phone||"").indexOf(q)>-1})}
+function gUsersFiltered(){var q=gQ.trim().toLowerCase();return gUsers.filter(function(u){if(gFil==="on"&&!u.online)return false;if(gFil==="one"&&u.login_count!==1)return false;return !q||String(u.email||"").toLowerCase().indexOf(q)>-1||String(u.name||"").toLowerCase().indexOf(q)>-1||String(u.phone||"").indexOf(q)>-1})}
 function gValid(){if(!gSel)return false;if(gType==="perfume")return !!(gPid&&gSz);if(gType==="discount")return gPct>=1&&gPct<=100;return gCodePct!=null}
 function gDraw(){
   var st=document.activeElement,keep=st&&st.id&&$("#gft").contains(st)?[st.id,st.selectionStart]:null;
   var on=gUsers.filter(function(u){return u.online}).length,one=gUsers.filter(function(u){return u.login_count===1}).length;
-  var us=gUsersFiltered().map(function(u){var ch=(u.email||"?").charAt(0);return '<button type="button" class="gu'+(gSel===u.id?' on':'')+'" data-gu="'+u.id+'"><span class="gav'+(u.online?' on':'')+'">'+esc(ch)+'</span><span class="gui"><b>'+esc(u.email||"")+'</b><small>'+(u.phone?esc(u.phone)+' · ':'')+'دخل '+gAr(u.login_count||0)+' مرة · '+(u.online?'متصل الآن':'آخر ظهور '+gAgo(u.last_seen))+'</small></span><span class="gst'+(u.online?' on':'')+'">'+(u.online?'متصل':'غير متصل')+'</span></button>'}).join("")||'<p class="gh">لا يوجد مستخدمون بهذا الفلتر.</p>';
+  var us=gUsersFiltered().map(function(u){var ch=(u.name||u.email||"?").charAt(0);return '<button type="button" class="gu'+(gSel===u.id?' on':'')+'" data-gu="'+u.id+'"><span class="gav'+(u.online?' on':'')+'">'+esc(ch)+'</span><span class="gui"><b>'+esc(u.name||u.email||"")+'</b><small>'+(u.name?esc(u.email||"")+' · ':'')+(u.phone?esc(u.phone)+' · ':'')+'دخل '+gAr(u.login_count||0)+' مرة · '+(u.online?'متصل الآن':'آخر ظهور '+gAgo(u.last_seen))+'</small></span><span class="gst'+(u.online?' on':'')+'">'+(u.online?'متصل':'غير متصل')+'</span></button>'}).join("")||'<p class="gh">لا يوجد مستخدمون بهذا الفلتر.</p>';
   var opts=CATALOG.filter(function(c){return VARS[c.id]}).map(function(c){return '<option value="'+c.id+'"'+(gPid===c.id?' selected':'')+'>'+esc(c.ar)+'</option>'}).join("");
   var szs=(VARS[gPid]||[]).map(function(k){return '<option value="'+k+'"'+(gSz===k?' selected':'')+'>'+esc(vLab(k,gPid))+'</option>'}).join("");
   var form=gType==="perfume"?'<label>العطر<select id="gPid"><option value="">اختر المنتج…</option>'+opts+'</select></label><label>الحجم (مل)<select id="gSz"'+(gPid?'':' disabled')+'><option value="">اختر الحجم…</option>'+szs+'</select></label>'
