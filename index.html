@@ -2269,7 +2269,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.197</div>
+<div class="ver" aria-hidden="true">V.198</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -3716,12 +3716,10 @@ void main() {
     { id: "hr1", cat: "hair", m: "h", u: "ml", en: "Hair Perfume", ar: "معطر الشعر", pr: { "30": 190 }, groups: [{ k: "s", keys: ["30"] }] },
     { id: "hr2", cat: "hair", m: "d", u: "ml", en: "Dropper", ar: "قطارة", pr: { "30": 260 }, groups: [{ k: "s", keys: ["30"] }] },
     // oil perfume: one card, four cap colours (price and size to be set)
-    { id: "oi1", cat: "oils", m: "o", u: "ml", en: "Oil Perfume", ar: "عطر زيتي", pr: { "3": 20, "30": 190 }, groups: [{ k: "s", keys: ["3", "30"] }], colors: [{ id: "purple", en: "Purple", ar: "بنفسجي", rgb: [.62, .45, .78], hex: "#9d73c7" }, { id: "blue", en: "Blue", ar: "أزرق", rgb: [.1, .2, .62], hex: "#1c34a0" }, { id: "pearl", en: "Pearl white", ar: "أبيض لؤلؤي", rgb: [.95, .95, .92], hex: "#f2f2ec" }, { id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }] },
+    { id: "oi1", cat: "oils", m: "o", u: "ml", en: "Oil Perfume", ar: "عطر زيتي", pr: { "3": 20, "5": 30, "30": 190 }, groups: [{ k: "s", keys: ["3", "5", "30"] }], colors: [{ id: "purple", en: "Purple", ar: "بنفسجي", rgb: [.62, .45, .78], hex: "#9d73c7" }, { id: "blue", en: "Blue", ar: "أزرق", rgb: [.1, .2, .62], hex: "#1c34a0" }, { id: "pearl", en: "Pearl white", ar: "أبيض لؤلؤي", rgb: [.95, .95, .92], hex: "#f2f2ec" }, { id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }] },
     // gifts: one text card that opens the gift maker, and the two gift bags inside it
     { id: "gk1", cat: "gifts", plain: true, en: "Make a gift", ar: "إصنع هديتك", d: { ar: "سيتم تغليف هديتك بشكل كامل ليكون قابل للإهداء", en: "Your gift will be fully wrapped, ready to give" } },
-    { id: "gb1", cat: "giftitem", plain: true, en: "Makeup Bag", ar: "حقيبة ميكب", price: null, d: { ar: "دلّعي نفسك أو أهدي شخص غالي عليكِ مع حقيبة الميكب الأنيقة 💗✨\n\nحقيبة عملية وأنيقة، تجمع لكِ أغراض المكياج والعناية بكل سهولة وترتيب، وتناسب الاستخدام اليومي والسفر والمشاوير.\n\nتصميمها الجميل يخليها هدية مميزة لكل بنت تحب الأناقة والترتيب، سواء لنفسك أو لشخص تحبينه.", en: "Treat yourself, or give someone dear to you, the elegant makeup bag 💗✨\n\nA practical, stylish bag that keeps your makeup and care essentials neat and easy to find. Perfect for every day, travel and outings.\n\nIts lovely design makes it a special gift for anyone who loves elegance and order, for yourself or someone you love." } },
-    { id: "gb2", cat: "giftitem", plain: true, en: "Perfume Bag", ar: "حقيبة عطور", price: null },
-    { id: "gb3", cat: "giftitem", plain: true, m: "u", colors: [{ id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618" }, { id: "burlap", en: "Burlap", ar: "خيش", rgb: [.8, .65, .42], hex: "#c9a672" }], en: "Burlap bag", ar: "حقيبة خيش", price: null },
+    { id: "gb3", cat: "giftitem", plain: true, m: "u", colors: [{ id: "black", en: "Black", ar: "أسود", rgb: [.07, .07, .08], hex: "#161618", price: 25 }, { id: "burlap", en: "Burlap", ar: "خيش", rgb: [.8, .65, .42], hex: "#c9a672", price: 12 }], en: "Burlap bag", ar: "حقيبة خيش", price: null },
   ];
 
   P.forEach(function (p) {
@@ -3830,6 +3828,7 @@ void main() {
   var nameOf = function (p) { return lang === "ar" && p.ar ? p.ar : p.en; };
   var descOf = function (p) { return p.d ? p.d[lang] : (p.s ? (lang === "ar" ? p.s.replace(/\d+/g, num) : p.s) : ""); };
   function priceHtml(p) {
+    if (p.cat === "giftitem" && p.colors && p.colors[0].price != null) { var gcc = colOf(p, gcSel[p.id] || p.colors[0].id) || p.colors[0]; return '<span class="price gpr">' + num(gcc.price) + '<small>' + cur() + '</small></span>'; }
     if (p.plain && !p.cat.match(/giftitem/)) return "";
     var v = p.pr ? fromOf(p) : p.price; if (v == null) return '<span class="price na">' + t("na") + '</span>';
     var multi = p.pr && Object.keys(p.pr).length > 1;
@@ -4708,7 +4707,8 @@ void main() {
     return num(s) + " " + u;
   };
   var keyLabel = function (k, p) { var q = pk(k), L = []; if (q.sz) { var s = szLabel(q.sz, p); if (s) L.push(s); } var c = colOf(p, q.col); if (c) L.push(lang === "ar" ? c.ar : c.en); if (q.bag) L.push(t("bag_in")); if (q.gift) L.push(t("gift_wrap")); return L.join(" · "); };
-  var priceOfKey = function (k, p) { var q = pk(k), b = p.pr ? p.pr[q.sz] : p.price; if (b == null) return null; return b + (q.bag ? BAGP : 0); };
+  function dkWa(h) { var m = /wa\.me\/(\d+)(?:\?text=(.*))?$/.exec(h || ""); return m ? "whatsapp://send?phone=" + m[1] + (m[2] ? "&text=" + m[2] : "") : h; }
+  var priceOfKey = function (k, p) { var q = pk(k), cc = colOf(p, q.col); if (cc && cc.price != null) return cc.price; var b = p.pr ? p.pr[q.sz] : p.price; if (b == null) return null; return b + (q.bag ? BAGP : 0); };
   var fromOf = function (p) { var keys = p.pf || (p.pr ? Object.keys(p.pr) : []), m = null; keys.forEach(function (k) { var v = p.pr[k]; if (v != null && (m == null || v < m)) m = v; }); return m; };
   var labName = function (p) { return p.en || p.name || nameOf(p); };
   var KEYRE = /^[A-Za-z0-9_-]{1,24}(@[A-Za-z0-9]{1,8})?(\^b)?(![A-Za-z0-9_-]{1,16})?(\$g)?$/;
@@ -4894,7 +4894,7 @@ void main() {
     var swb = tg.closest("[data-sw]"); if (swb && modalId) { modalCol = swb.dataset.sw; lightUpdate(); return; }
     var bgb = tg.closest("[data-bag]"); if (bgb && modalId) { modalBag = !modalBag; lightUpdate(); return; }
     var gtg = tg.closest("[data-gtog]"); if (gtg) { var gid = gtg.dataset.gtog; gOpen[gid] = !gOpen[gid]; gtg.classList.toggle("on", !!gOpen[gid]); var gsr = gtg.closest(".gi-b").querySelector("[data-gsw]"); if (gsr) gsr.hidden = !gOpen[gid]; return; }
-    var gsc = tg.closest("[data-gsc]"); if (gsc) { var gw = gsc.closest("[data-gsw]"), gpid = gw.dataset.gsw, gpp = find(gpid); gcSel[gpid] = gsc.dataset.gsc; gw.querySelectorAll("[data-gsc]").forEach(function (x) { x.classList.toggle("on", x === gsc); }); var gnm = gw.querySelector(".swname"), gcc = colOf(gpp, gsc.dataset.gsc); var gbi = gw.closest(".gi-b").querySelector("img.gbag"); if (gbi && gpp.m === "u" && gcc) { try { var gu2 = DKB.thumb({ m: "u", key: "50", name: "", col: gcc.rgb, yaw: -.5 }); if (gu2) gbi.src = gu2; } catch (e) {} } if (gnm && gcc) gnm.textContent = lang === "ar" ? gcc.ar : gcc.en; return; }
+    var gsc = tg.closest("[data-gsc]"); if (gsc) { var gw = gsc.closest("[data-gsw]"), gpid = gw.dataset.gsw, gpp = find(gpid); gcSel[gpid] = gsc.dataset.gsc; gw.querySelectorAll("[data-gsc]").forEach(function (x) { x.classList.toggle("on", x === gsc); }); var gnm = gw.querySelector(".swname"), gcc = colOf(gpp, gsc.dataset.gsc); var gbi = gw.closest(".gi-b").querySelector("img.gbag"); if (gbi && gpp.m === "u" && gcc) { try { var gu2 = DKB.thumb({ m: "u", key: "50", name: "", col: gcc.rgb, yaw: -.5 }); if (gu2) gbi.src = gu2; } catch (e) {} } if (gnm && gcc) gnm.textContent = lang === "ar" ? gcc.ar : gcc.en; var gpr = gsc.closest(".gitem").querySelector(".gpr"); if (gpr) gpr.outerHTML = priceHtml(gpp); return; }
     var gi = tg.closest(".gitem"); if (gi && !tg.closest("button")) { gi.classList.toggle("open"); return; }
     var gv = tg.closest("[data-gview]"); if (gv) { if (modalId && window.DKB && DKB.unmount) DKB.unmount(); renderGift(gv.dataset.gview); return; }
     var gp = tg.closest("[data-gp]"); if (gp) { openModal(gp.dataset.gp, { gift: true }); return; }
@@ -4964,7 +4964,7 @@ void main() {
       pop.innerHTML = '<b>' + t("sure") + '</b><div><button type="button" class="y">' + t("yes") + '</button><button type="button" class="n">' + t("no") + '</button></div>';
       pop.style.left = r.left + r.width / 2 + "px"; pop.style.top = r.top + r.height / 2 + "px"; pop.style.width = Math.max(r.width, 220) + "px";
       document.body.appendChild(pop);
-      pop.querySelector(".y").addEventListener("click", function () { close(); window.open(href, "_blank", "noopener"); });
+      pop.querySelector(".y").addEventListener("click", function () { close(); window.location.href = dkWa(href); });
       pop.querySelector(".n").addEventListener("click", close);
     });
     document.addEventListener("click", function (e) { if (pop && !pop.contains(e.target) && e.target !== btn) close(); });
@@ -5901,7 +5901,7 @@ var VDATA = {"wood": "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAiabW9vdgAAAG
     l300: { o: "lin300", s: .88, lvl: 1 }, l500: { o: "lin500", s: 1, lvl: 1 }, h30: { o: "hair", s: 1, lvl: 1 }, d30: { o: "drop", s: 1, lvl: 1 },
     w50: { o: "wood", s: .8, lvl: .62 }, w100: { o: "wood", s: 1, lvl: .76 },
     c10: { o: "car", s: .78, lvl: .5 }, c15: { o: "car", s: 1, lvl: .7 },
-    o3: { o: "oil", s: .8, lvl: .72 }, o30: { o: "oil", s: 1.04, lvl: .72 }
+    o3: { o: "oil", s: .8, lvl: .72 }, o5: { o: "oil", s: .88, lvl: .72 }, o30: { o: "oil", s: 1.04, lvl: .72 }
   };
   function spec(id) { return SPEC[id] || SPEC.p50; }
   function hex(c) { return c; }
@@ -6991,7 +6991,7 @@ DKB.live = function (cv, o) {
     var job = rest("orders", { method: "POST", prefer: "return=representation", body: { user_id: sess.id, email: sess.email, phone: P.phone || "", addr: P.addr || null, loc: P.loc || null, items: st.cart, body: full, status: "new" } });
     Promise.all([job, wait]).then(function (r) {
       var o = r[0] && r[0][0]; if (__dk.setState) __dk.setState({}, st.fav); patchProfile({ cart: {} }).catch(function () {});
-      try { if (window.dkVibe) window.dkVibe([22, 60, 34]); } catch (e) {} setTimeout(function () { window.location.href = href; }, 150);
+      try { if (window.dkVibe) window.dkVibe([22, 60, 34]); } catch (e) {} setTimeout(function () { window.location.href = dkWa(href); }, 150);
     }, function () {
       hide(); try { if (window.dkVibe) window.dkVibe([40, 50, 40]); } catch (e) {} open(function () { setBack(null); ab.innerHTML = logo() + '<p style="color:#fff;font-weight:700">' + L("neterr") + '</p><a class="abtn" target="_blank" rel="noopener" href="' + href + '">WhatsApp</a>'; });
     });
