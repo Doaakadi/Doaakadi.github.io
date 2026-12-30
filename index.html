@@ -2267,6 +2267,7 @@ html[lang=ar] .card-swap-title{letter-spacing:0}
 .gbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-inline-start:8px;border-radius:99px;background:#f5c518;color:#3a2a00;font:800 12px/1 sans-serif}
 .dk-gi.new{border-color:#f5c518!important;box-shadow:0 0 0 2px rgba(245,197,24,.35)}
 .dk-gi__acc{width:100%;margin-top:10px;height:42px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffcf4a,#f5a000);color:#3a2300;font:800 14px inherit;font-family:inherit;cursor:pointer}
+@media (min-width:768px) and (min-height:560px) and (hover:hover){.dk-gi__acc{width:auto;min-width:96px;height:30px;padding:0 20px;border-radius:9px;font-size:12.5px;display:block;margin-inline:auto}}
 .dk-gi__acc:disabled{opacity:.6}.dk-gi__st{margin-top:8px;font-size:12px;font-weight:700;color:#7ddca6}
 /* ---- gift opening ---- */
 html.gxon,html.gxon body{overflow:hidden!important}
@@ -11929,7 +11930,7 @@ html.dkc #contact>.wrap{padding-top:clamp(56px,9vh,96px)!important;box-sizing:bo
       return '<div class="dk-gi' + (g.used ? " used" : "") + (pend ? " new" : "") + '"><span class="dk-gi__ic">' + icon + '</span><div class="dk-gi__t">' + esc(i.t) + (g.used ? " · " + tx("مستخدمة", "used") : "") + '</div>' +
         (i.s ? '<div class="dk-gi__n">' + esc(i.s) + '</div>' : '') + (g.note ? '<div class="dk-gi__n">' + esc(g.note) + '</div>' : '') +
         (!pend && g.kind === "code" && code ? '<div class="dk-gi__c"><span class="dk-gi__code">' + esc(code) + '</span><button type="button" class="dk-gi__copy" data-code="' + esc(code) + '">' + tx("نسخ", "Copy") + '</button></div>' : '') +
-        (pend ? '<button type="button" class="dk-gi__acc" data-gaccept="' + g.id + '">' + tx("قبول الهدية", "Accept gift") + '</button>' : (g.used ? '' : '<div class="dk-gi__st">' + tx("نشطة", "Active") + '</div>')) +
+        (pend ? '<button type="button" class="dk-gi__acc" data-gaccept="' + g.id + '">' + tx("تأكيد", "Submit") + '</button>' : (g.used ? '' : '<div class="dk-gi__st">' + tx("نشطة", "Active") + '</div>')) +
         '<div class="dk-gi__d">' + dateOf(g.created_at) + '</div></div>';
     }).join("") + '</div>';
   }
