@@ -7105,11 +7105,11 @@ DKB.live = function (cv, o) {
     $(".w2", w).textContent = (root.lang === "ar" ? "إتمام الطلب" : "Completing order") + "…";
     document.body.appendChild(w); requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add("on"); }); });
     function hide() { w.classList.remove("on"); setTimeout(function () { w.remove(); }, 700); }
-    var wait = new Promise(function (r) { setTimeout(r, 2400); });
+    var wait = new Promise(function (r) { setTimeout(r, 500); });
     var job = rest("orders", { method: "POST", prefer: "return=representation", body: { user_id: sess.id, email: sess.email, phone: P.phone || "", addr: P.addr || null, loc: P.loc || null, items: st.cart, body: full, status: "new" } });
     Promise.all([job, wait]).then(function (r) {
       var o = r[0] && r[0][0]; try { window.DKG && DKG.done && DKG.done(); } catch (e) {} if (__dk.setState) __dk.setState({}, st.fav); patchProfile({ cart: {} }).catch(function () {});
-      try { if (window.dkVibe) window.dkVibe([22, 60, 34]); } catch (e) {} setTimeout(function () { window.location.href = dkWa(href); }, 150);
+      try { if (window.dkVibe) window.dkVibe([22, 60, 34]); } catch (e) {} setTimeout(function () { window.location.href = dkWa(href); setTimeout(hide, 1200); }, 100); document.addEventListener("visibilitychange", function once() { if (document.visibilityState === "hidden") { hide(); document.removeEventListener("visibilitychange", once); } });
     }, function () {
       hide(); try { if (window.dkVibe) window.dkVibe([40, 50, 40]); } catch (e) {} open(function () { setBack(null); ab.innerHTML = logo() + '<p style="color:#fff;font-weight:700">' + L("neterr") + '</p><a class="abtn" target="_blank" rel="noopener" href="' + href + '">WhatsApp</a>'; });
     });
