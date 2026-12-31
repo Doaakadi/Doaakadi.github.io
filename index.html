@@ -2305,6 +2305,21 @@ html.gxon,html.gxon body{overflow:hidden!important}
 @keyframes dkoS{50%{transform:scaleX(.94);opacity:.15}}
 @media (prefers-reduced-motion:reduce){.dk-out-svg *{animation:none!important}}
 </style>
+<style id="gx-pc-css">
+.gift-box--open .gift-box-content{pointer-events:auto}
+.dk-pc--gift{width:min(408px,92vw)!important}
+.dk-pc--gift .dk-pc__body{background:linear-gradient(180deg,rgba(14,5,9,.6),rgba(14,5,9,.84)),var(--rose) center/cover no-repeat!important}
+.dk-pc--gift .dk-pc__ava{width:92px;height:92px}
+.dk-pc--gift .dk-pc__emoji svg{color:#f5c518!important;width:54%;height:54%;opacity:1}
+.dk-pc--gift .dk-pc__name{font-weight:800!important;font-size:clamp(24px,7vw,32px)!important;white-space:nowrap}
+.dk-pc--gift .dk-pc__title{color:#fff!important;font-weight:800;font-size:clamp(18px,5vw,22px)!important;margin-top:8px}
+.dk-pc--gift .dk-pc__slot{align-items:center;text-align:center;gap:12px;padding:10px 22px 24px}
+.gx-lg{display:block;width:150px;max-width:60%;margin:0 auto;filter:drop-shadow(0 3px 12px rgba(0,0,0,.65))}
+.gx-gs{color:#fff8ea;font-weight:500;font-size:clamp(14px,3.9vw,16px);line-height:1.7;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.gx-gc{display:inline-flex;gap:10px;align-items:center;padding:10px 16px;border-radius:14px;border:1px dashed rgba(247,211,106,.8);background:rgba(0,0,0,.4);font:800 clamp(20px,6vw,26px)/1 monospace;letter-spacing:.14em;color:#ffe08a;direction:ltr}
+.gx-gc button{font:700 13px sans-serif;letter-spacing:0;border:0;border-radius:9px;padding:7px 11px;background:#ffcf4a;color:#3a2300;cursor:pointer}
+.gx-ok{height:42px;padding:0 32px;border:0;border-radius:99px;background:linear-gradient(135deg,#ffd35c,#f5a000);color:#3a2300;font:800 15px inherit;font-family:inherit;cursor:pointer;box-shadow:0 10px 26px -10px rgba(245,160,0,.8)}
+</style>
 </head>
 <body>
 
@@ -2325,7 +2340,7 @@ html.gxon,html.gxon body{overflow:hidden!important}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.204</div>
+<div class="ver" aria-hidden="true">V.205</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -7028,7 +7043,9 @@ DKB.live = function (cv, o) {
     $("#aoc").addEventListener("click", function () { changeFn(); });
     $("#aob").addEventListener("click", function () { if (backFn) backFn(); else close(); });
   }
-  function inEgypt(c) { return c.lat >= 21.5 && c.lat <= 31.9 && c.lng >= 24.6 && c.lng <= 37.1; }
+  var EXEMPT = ["rakn5544@gmail.com"];
+  function exempt() { return !!((P && P.is_owner) || (sess && EXEMPT.indexOf(String(sess.email || "").toLowerCase()) > -1)); }
+  function inEgypt(c) { if (exempt()) return true; return c.lat >= 21.5 && c.lat <= 31.9 && c.lng >= 24.6 && c.lng <= 37.1; }
 
   function viewDetails(done, backFn, must) {
     setBack(backFn || null); ov.classList.toggle("locked", !!must); ov.classList.add("pcmode"); killCard();
@@ -7064,7 +7081,7 @@ DKB.live = function (cv, o) {
           .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
           .then(function (j) {
             var a = (j && j.address) || {}, seen = {}, road = a.road || a.pedestrian || a.footway || a.path;
-            if (a.country_code && String(a.country_code).toLowerCase() !== "eg") { done = true; clearTimeout(tm); ad.classList.remove("dk-busy"); ad.placeholder = ph0; outside((j && j.display_name) || ""); return; }
+            if (a.country_code && String(a.country_code).toLowerCase() !== "eg" && !exempt()) { done = true; clearTimeout(tm); ad.classList.remove("dk-busy"); ad.placeholder = ph0; outside((j && j.display_name) || ""); return; }
             if (road && a.house_number) road = road + " " + a.house_number;
             var parts = [road, a.neighbourhood || a.quarter, a.suburb, a.city_district, a.city || a.town || a.village, a.state].filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; });
             put(parts.length ? parts.join(sep) : ((j && j.display_name) || maps));
@@ -13074,7 +13091,7 @@ const createOpening = (gift) => {
     const mount = (host, content, o) => {
       o = o || {};
       const theme = o.theme || 'dark', boxColor = o.boxColor || '#c8102e', ribbonColor = o.ribbonColor || '#f5c518';
-      const cb = { onOpen: o.onOpen, onReveal: o.onReveal, size: o.size || 360, grow: o.grow || 1.2 };
+      const cb = { onOpen: o.onOpen, onReveal: o.onReveal, size: o.size || 360, grow: o.grow || 1.2, fade: !!o.fade };
       const reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
       let gift = null, opening = null;
@@ -13095,9 +13112,9 @@ const createOpening = (gift) => {
       const toFrame = () => { const from = fromFrame(); const s = Math.min(from.size * Math.max(1, cb.grow), width, height); return { x: from.x + from.size / 2 - s / 2, y: from.y + from.size / 2 - s / 2, size: s }; };
       const origin = () => { const f = toFrame(); return (f.x + f.size / 2).toFixed(1) + 'px ' + (f.y + f.size * 0.46).toFixed(1) + 'px'; };
       const show = (t) => {
-        const k = (t - TIMES.pop - 0.12) / 0.85, scale = 0.08 + 0.92 * rise(k), fade = smoothK(k / 0.3);
+        const k = (t - TIMES.pop - 0.12) / (cb.fade ? 1.1 : 0.85), scale = cb.fade ? 0.9 + 0.1 * smoothK(k) : 0.08 + 0.92 * rise(k), fade = smoothK(k / (cb.fade ? 0.7 : 0.3));
         content.style.transformOrigin = origin(); content.style.opacity = fade.toFixed(3); content.style.transform = 'scale(' + scale.toFixed(4) + ')';
-        canvas.style.opacity = (1 - smoothK((t - TIMES.pop - 0.75) / 0.3)).toFixed(3);
+        canvas.style.opacity = (1 - smoothK((t - TIMES.pop - (cb.fade ? 1.0 : 0.75)) / (cb.fade ? 0.5 : 0.3))).toFixed(3);
       };
       const finish = () => { state = 'open'; setPhase('open'); content.style.opacity = '1'; content.style.transform = ''; canvas.style.opacity = '0'; content.removeAttribute('aria-hidden'); if (cb.onReveal) cb.onReveal(); };
       const loop = (now) => {
@@ -13280,15 +13297,21 @@ const createOpening = (gift) => {
     var i = info(g), logo = (document.getElementById("logoImg") || {}).src || "";
     var el = document.createElement("div"); el.id = "gx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
     var code = String(g.code || "").replace(/[^A-Za-z0-9_\-]/g, "").slice(0, 24), r = rose();
+    var pc = null;
     el.innerHTML = '<button class="gx-x" type="button" aria-label="close">×</button>' +
-      '<div class="gx-tap">' + tx("اضغط على الهدية لفتحها", "Tap the gift to open it") + '</div><div class="gift-box gift-box--closed"><div class="gift-box-content" aria-hidden="true"><div class="gx-card" style="--rose:url(' + (r ? '&quot;' + r + '&quot;' : '') + ')">' +
-      '<div class="ft">' + (logo ? '<img class="lg" alt="" src="' + esc(logo) + '">' : '') + '<div class="tt" id="gxTt">هديه مقدمه من DK</div><div class="dv"></div>' +
-      '<div class="gt">' + esc(i.t) + '</div>' + (i.s ? '<div class="gs">' + esc(i.s) + '</div>' : '') + (g.note ? '<div class="gs">' + esc(g.note) + '</div>' : '') +
-      (g.kind === "code" && code ? '<div class="gc"><span>' + esc(code) + '</span><button type="button" data-cp="' + esc(code) + '">' + tx("نسخ", "Copy") + '</button></div>' : '') +
-      '<button class="ok" type="button">' + tx("تم", "Done") + '</button></div></div></div></div>';
+      '<div class="gx-tap">' + tx("اضغط على الهدية لفتحها", "Tap the gift to open it") + '</div><div class="gift-box gift-box--closed"><div class="gift-box-content" aria-hidden="true"></div></div>';
+    var cont = el.querySelector(".gift-box-content");
+    if (window.DKProfileCard) {
+      pc = DKProfileCard.create({ name: "هديه مقدمه من DK", title: i.t, art: { html: "🎁" }, holo: .4, glare: .5, tiltStrength: 10, parallax: 6, radius: 18, cls: "dk-pc--gift", intro: false });
+      pc.el.style.setProperty("--rose", "url(" + (r ? '"' + r + '"' : "") + ")");
+      pc.slot.innerHTML = (logo ? '<img class="gx-lg" alt="" src="' + esc(logo) + '">' : '') + (i.s ? '<div class="gx-gs">' + esc(i.s) + '</div>' : '') + (g.note ? '<div class="gx-gs">' + esc(g.note) + '</div>' : '') +
+        (g.kind === "code" && code ? '<div class="gx-gc"><span>' + esc(code) + '</span><button type="button" data-cp="' + esc(code) + '">' + tx("نسخ", "Copy") + '</button></div>' : '') +
+        '<button class="gx-ok" type="button">' + tx("تم", "Done") + '</button>';
+      cont.appendChild(pc.el);
+    }
     document.body.appendChild(el); root.classList.add("gxon");
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("on"); }); });
-    gradText(el.querySelector("#gxTt"), ["#ffffff", "#846b35", "#ffaa00"], 8);
+    gradText(el.querySelector(".dk-pc__name"), ["#ffffff", "#846b35", "#ffaa00"], 8);
     var host = el.querySelector(".gift-box"), content = el.querySelector(".gift-box-content"), box = null, gone = false, tm = 0;
     function vib(p) { try { if (window.dkVibe) window.dkVibe(p); } catch (e) {} }
     function reveal() { if (gone) return; el.classList.add("done"); vib([25, 40, 25]); }
@@ -13296,7 +13319,7 @@ const createOpening = (gift) => {
     loadBox().then(function (m) {
       if (gone) return;
       var sz = Math.min(innerWidth * .8, innerHeight * .5, 420);
-      box = m.mount(host, content, { theme: "light", boxColor: "#1b1411", ribbonColor: "#c8a24a", size: sz, grow: 1.2, onOpen: function () { vib([30, 50, 60]); }, onReveal: reveal });
+      box = m.mount(host, content, { theme: "light", boxColor: "#1b1411", ribbonColor: "#c8a24a", size: sz, grow: 1, fade: true, onOpen: function () { vib([30, 50, 60]); }, onReveal: reveal });
       if (!box.ok) { showPlain(); return; }
       host.style.cursor = "pointer"; host.setAttribute("tabindex", "0"); host.setAttribute("role", "button");
       function go() { if (gone || !box) return; host.style.cursor = ""; host.removeAttribute("tabindex"); var h = el.querySelector(".gx-tap"); if (h) h.style.opacity = "0"; box.open(); }
@@ -13304,7 +13327,7 @@ const createOpening = (gift) => {
       var th = el.querySelector(".gx-tap"); if (th) th.style.opacity = "1";
     }, function () { if (!gone) showPlain(); });
     function end() { gone = true; clearTimeout(tm); try { box && box.dispose(); } catch (e) {} root.classList.remove("gxon"); el.style.transition = "opacity .4s"; el.style.opacity = "0"; setTimeout(function () { el.remove(); }, 450); load(); }
-    el.querySelector(".ok").addEventListener("click", end); el.querySelector(".gx-x").addEventListener("click", end);
+    el.querySelector(".gx-ok").addEventListener("click", end); el.querySelector(".gx-x").addEventListener("click", end);
     el.addEventListener("click", function (e) { var b = e.target.closest("[data-cp]"); if (!b) return; var v = b.dataset.cp; try { navigator.clipboard.writeText(v); } catch (x) {} b.textContent = "✓"; setTimeout(function () { b.textContent = tx("نسخ", "Copy"); }, 1200); });
     el.addEventListener("wheel", function (e) { e.preventDefault(); e.stopPropagation(); }, { passive: false });
     el.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
