@@ -2307,9 +2307,11 @@ html.gxon,html.gxon body{overflow:hidden!important}
 </style>
 <style id="gx-pc-css">
 .gift-box--open .gift-box-content{pointer-events:auto}
+#gx .gx-x{display:none!important}
 .dk-pc--gift{width:min(408px,92vw)!important}
 .dk-pc--gift .dk-pc__body{background:linear-gradient(180deg,rgba(14,5,9,.6),rgba(14,5,9,.84)),var(--rose) center/cover no-repeat!important}
-.dk-pc--gift .dk-pc__ava{width:92px;height:92px}
+.dk-pc--gift .dk-pc__ava{display:none!important}
+.dk-pc--gift .dk-pc__hero{padding-top:46px}
 .dk-pc--gift .dk-pc__emoji svg{color:#f5c518!important;width:54%;height:54%;opacity:1}
 .dk-pc--gift .dk-pc__name{font-weight:800!important;font-size:clamp(24px,7vw,32px)!important;white-space:nowrap}
 .dk-pc--gift .dk-pc__title{color:#fff!important;font-weight:800;font-size:clamp(18px,5vw,22px)!important;margin-top:8px}
@@ -13304,7 +13306,7 @@ const createOpening = (gift) => {
     if (window.DKProfileCard) {
       pc = DKProfileCard.create({ name: "هديه مقدمه من DK", title: i.t, art: { html: "🎁" }, holo: .4, glare: .5, tiltStrength: 10, parallax: 6, radius: 18, cls: "dk-pc--gift", intro: false });
       pc.el.style.setProperty("--rose", "url(" + (r ? '"' + r + '"' : "") + ")");
-      pc.slot.innerHTML = (logo ? '<img class="gx-lg" alt="" src="' + esc(logo) + '">' : '') + (i.s ? '<div class="gx-gs">' + esc(i.s) + '</div>' : '') + (g.note ? '<div class="gx-gs">' + esc(g.note) + '</div>' : '') +
+      pc.slot.innerHTML = (i.s ? '<div class="gx-gs">' + esc(i.s) + '</div>' : '') + (g.note ? '<div class="gx-gs">' + esc(g.note) + '</div>' : '') +
         (g.kind === "code" && code ? '<div class="gx-gc"><span>' + esc(code) + '</span><button type="button" data-cp="' + esc(code) + '">' + tx("نسخ", "Copy") + '</button></div>' : '') +
         '<button class="gx-ok" type="button">' + tx("تم", "Done") + '</button>';
       cont.appendChild(pc.el);
