@@ -2294,6 +2294,17 @@ html.gxon,html.gxon body{overflow:hidden!important}
 .gx-card .ft .gc button{font:700 13px sans-serif;letter-spacing:0;border:0;border-radius:9px;padding:7px 11px;background:#ffcf4a;color:#3a2300;cursor:pointer}
 .gx-card .ft .ok{margin-top:6px;height:42px;padding:0 30px;border:0;border-radius:99px;background:linear-gradient(135deg,#ffd35c,#f5a000);color:#3a2300;font:800 15px inherit;font-family:inherit;cursor:pointer;box-shadow:0 10px 26px -10px rgba(245,160,0,.8)}
 </style>
+<style id="dk-out-css">
+.dk-out-svg{display:block;width:100%;max-width:300px;height:auto;margin:6px auto 4px;overflow:visible}
+.dk-out-pill{display:block;max-width:100%;margin:12px auto 4px;padding:8px 14px;border-radius:999px;border:1px solid rgba(245,236,220,.35);background:rgba(245,236,220,.1);font-size:13px;line-height:1.5;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-o-pin{animation:dkoF 4.2s ease-in-out infinite}.dk-o-sc{animation:dkoB 2.6s ease-in-out infinite;transform-origin:185px 210px}
+.dk-o-c1{animation:dkoC 7s ease-in-out infinite}.dk-o-c2{animation:dkoC 9s ease-in-out infinite reverse}
+.dk-o-bb{animation:dkoP 3.4s ease-in-out infinite;transform-origin:248px 92px}.dk-o-sh{animation:dkoS 2.6s ease-in-out infinite;transform-origin:center}
+@keyframes dkoF{50%{transform:translateY(-7px)}}@keyframes dkoB{50%{transform:translateY(-3px) rotate(-.6deg)}}
+@keyframes dkoC{50%{transform:translateX(10px)}}@keyframes dkoP{50%{transform:translateY(-4px) scale(1.03)}}
+@keyframes dkoS{50%{transform:scaleX(.94);opacity:.15}}
+@media (prefers-reduced-motion:reduce){.dk-out-svg *{animation:none!important}}
+</style>
 </head>
 <body>
 
@@ -2314,7 +2325,7 @@ html.gxon,html.gxon body{overflow:hidden!important}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.202</div>
+<div class="ver" aria-hidden="true">V.204</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -4818,6 +4829,7 @@ void main() {
     }
   }
   function dkWa(h) { var m = /wa\.me\/(\d+)(?:\?text=(.*))?$/.exec(h || ""); return m ? "whatsapp://send?phone=" + m[1] + (m[2] ? "&text=" + m[2] : "") : h; }
+  window.dkWa = dkWa;
   var priceOfKey = function (k, p) { var q = pk(k), cc = colOf(p, q.col); if (cc && cc.price != null) return cc.price; var b = p.pr ? p.pr[q.sz] : p.price; if (b == null) return null; return b + (q.bag ? BAGP : 0); };
   var fromOf = function (p) { var keys = p.pf || (p.pr ? Object.keys(p.pr) : []), m = null; keys.forEach(function (k) { var v = p.pr[k]; if (v != null && (m == null || v < m)) m = v; }); return m; };
   var labName = function (p) { return p.en || p.name || nameOf(p); };
@@ -6991,6 +7003,33 @@ DKB.live = function (cv, o) {
   AR.orw = "أو"; EN.orw = "or";
   AR.phl = "رقم الموبايل"; EN.phl = "Mobile number";
   /* delivery details: the same ProfileCard, with the fields inside it (phone, location, address) */
+
+  /* ---- outside Egypt: "we can't deliver here" ---- */
+  AR.outt = "لا نوصّل إلى هذا الموقع"; EN.outt = "We can't deliver to this location";
+  AR.outp = "نأسف! نوصّل داخل مصر فقط حالياً، وموقعك خارج حدود التوصيل."; EN.outp = "Sorry! We only deliver inside Egypt for now, and your location is outside our zone.";
+  AR.outc = "تغيير العنوان"; EN.outc = "Change address";
+  AR.outb = "رجوع"; EN.outb = "Go back";
+  AR.locweak = "دقة الموقع ضعيفة، اكتب عنوانك يدوياً أو جرّب من الموبايل"; EN.locweak = "The location is not accurate enough, type your address or try from your phone";
+  var OUT_SVG = '<svg viewBox="0 0 360 260" fill="none" class="dk-out-svg" aria-hidden="true"><circle cx="180" cy="145" r="96" fill="rgba(245,236,220,.12)"/><path d="M36 196C72 184 88 140 128 152 165 164 195 104 240 120 275 132 305 108 326 96" stroke="rgba(245,236,220,.45)" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>' +
+    '<g class="dk-o-c1"><path d="M44 76C44 68 50 62 58 62 61 54 69 49 78 49 90 49 99 58 100 69 106 70 110 75 110 81 110 87 105 92 98 92H54C48 92 44 85 44 76Z" fill="rgba(245,236,220,.9)"/></g>' +
+    '<g class="dk-o-c2"><path d="M276 158C276 152 280 147 286 147 288 141 294 137 301 137 309 137 316 143 317 151 321 152 325 156 325 161 325 166 321 170 315 170H284C279 170 276 165 276 158Z" fill="rgba(245,236,220,.9)"/></g>' +
+    '<ellipse class="dk-o-sh" cx="176" cy="224" rx="76" ry="9" fill="#000" opacity=".25"/>' +
+    '<g class="dk-o-pin"><path d="M94 134C94 114.67 109.67 99 129 99 148.33 99 164 114.67 164 134 164 156.5 129 185 129 185 129 185 94 156.5 94 134Z" fill="#f5ecdc" stroke="#c8a24a" stroke-width="3.5" stroke-linejoin="round"/><circle cx="129" cy="133" r="18" fill="#e8d9bd"/><path d="M122.5 126.5 135.5 139.5M135.5 126.5 122.5 139.5" stroke="#8a1539" stroke-width="3.5" stroke-linecap="round"/></g>' +
+    '<g class="dk-o-sc"><circle cx="122" cy="206" r="5" fill="rgba(245,236,220,.7)"/><circle cx="152" cy="206" r="17" fill="#1d1410"/><circle cx="152" cy="206" r="8" fill="#f5ecdc"/><circle cx="238" cy="206" r="17" fill="#1d1410"/><circle cx="238" cy="206" r="8" fill="#f5ecdc"/>' +
+    '<path d="M140 198H196L214 176H232L242 200H226C220 189 207 186 196 196H172C164 184 148 184 140 198Z" fill="#c8a24a" stroke="#1d1410" stroke-width="3" stroke-linejoin="round"/><rect x="148" y="168" width="44" height="10" rx="5" fill="#3a2a20"/>' +
+    '<path d="M220 176 214 134C213.5 130 216 126 220 126H232" stroke="#1d1410" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="230" cy="144" r="7" fill="#fff3c4" stroke="#1d1410" stroke-width="2.5"/><rect x="146" y="112" width="58" height="52" rx="10" fill="#8a1539" stroke="#1d1410" stroke-width="3"/><path d="M146 124H204" stroke="#1d1410" stroke-width="2.5" opacity=".25"/><rect x="170" y="112" width="10" height="12" fill="#f5ecdc" opacity=".9"/></g>' +
+    '<g class="dk-o-bb"><rect x="218" y="60" width="86" height="40" rx="20" fill="#f5ecdc" stroke="#c8a24a" stroke-width="2.8"/><path d="M236 99 228 110 248 99" fill="#f5ecdc" stroke="#c8a24a" stroke-width="2.8" stroke-linejoin="round"/><path d="M235 98H249" stroke="#f5ecdc" stroke-width="4"/><text x="261" y="85.5" text-anchor="middle" font-size="16" font-weight="800" fill="#8a1539" font-family="sans-serif">' + (document.documentElement.lang === "ar" ? "عذراً!" : "Sorry!") + '</text></g></svg>';
+  function viewOutside(addr, changeFn, backFn) {
+    setBack(backFn || null);
+    ab.innerHTML = logo() + OUT_SVG + '<h3>' + L("outt") + '</h3><p>' + L("outp") + '</p>' +
+      (addr ? '<div class="dk-out-pill"></div>' : '') +
+      '<button class="abtn" id="aoc" type="button">' + L("outc") + '</button><div class="alinks"><button class="alink" id="aob" type="button">' + L("outb") + '</button></div>';
+    var pl = $(".dk-out-pill", ab); if (pl) pl.textContent = addr;
+    $("#aoc").addEventListener("click", function () { changeFn(); });
+    $("#aob").addEventListener("click", function () { if (backFn) backFn(); else close(); });
+  }
+  function inEgypt(c) { return c.lat >= 21.5 && c.lat <= 31.9 && c.lng >= 24.6 && c.lng <= 37.1; }
+
   function viewDetails(done, backFn, must) {
     setBack(backFn || null); ov.classList.toggle("locked", !!must); ov.classList.add("pcmode"); killCard();
     ab.innerHTML = '<div id="dkpc"></div>';
@@ -7025,20 +7064,33 @@ DKB.live = function (cv, o) {
           .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
           .then(function (j) {
             var a = (j && j.address) || {}, seen = {}, road = a.road || a.pedestrian || a.footway || a.path;
+            if (a.country_code && String(a.country_code).toLowerCase() !== "eg") { done = true; clearTimeout(tm); ad.classList.remove("dk-busy"); ad.placeholder = ph0; outside((j && j.display_name) || ""); return; }
             if (road && a.house_number) road = road + " " + a.house_number;
             var parts = [road, a.neighbourhood || a.quarter, a.suburb, a.city_district, a.city || a.town || a.village, a.state].filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; });
             put(parts.length ? parts.join(sep) : ((j && j.display_name) || maps));
           }, function () { put(maps); });
       } catch (e) { put(maps); }
     }
+    function outside(txt) { lc = null; paintLoc(false); viewOutside(txt, function () { viewDetails(done, backFn, must); }, function () { viewDetails(done, backFn, must); }); }
     gb.addEventListener("click", function () {
       if (!navigator.geolocation) { err(m, L("locbad")); return; }
       gb.disabled = true; paintLoc(true); err(m, "");
-      navigator.geolocation.getCurrentPosition(function (p) {
-        lc = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; gb.disabled = false; paintLoc(false); err(m, ""); fillAddr(lc);
-      }, function (e) {
-        gb.disabled = false; paintLoc(false); err(m, e && e.code === 1 ? L("locden") : L("locbad"));
-      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      var best = null, wid = null, fin = false, t0 = Date.now(), sp = gb.querySelector("span");
+      function finish(denied) {
+        if (fin) return; fin = true; if (wid != null) navigator.geolocation.clearWatch(wid); clearTimeout(cap);
+        gb.disabled = false; paintLoc(false);
+        if (!best) { err(m, denied ? L("locden") : L("locbad")); return; }
+        var c = { lat: +best.coords.latitude.toFixed(6), lng: +best.coords.longitude.toFixed(6) };
+        if (!inEgypt(c)) { outside(c.lat.toFixed(4) + ", " + c.lng.toFixed(4)); return; }
+        if (best.coords.accuracy > 1000) { lc = null; paintLoc(false); err(m, L("locweak")); return; }
+        lc = c; err(m, ""); fillAddr(lc);
+      }
+      var cap = setTimeout(function () { finish(false); }, 12000);
+      wid = navigator.geolocation.watchPosition(function (p) {
+        if (!best || p.coords.accuracy < best.coords.accuracy) best = p;
+        if (sp) sp.textContent = L("locwait") + " ±" + Math.round(best.coords.accuracy) + (root.lang === "ar" ? " م" : " m");
+        if (best.coords.accuracy <= 30 || (best.coords.accuracy <= 80 && Date.now() - t0 > 6000)) finish(false);
+      }, function (e) { if (e && e.code === 1) finish(true); else if (!best && Date.now() - t0 > 8000) finish(false); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     });
     function go() {
       var a = ad.value.replace(/[\s,]*[\r\n]+\s*/g, ", ").trim(); if (!lc && a.length < 6) { err(m, L("locreq")); return; }
