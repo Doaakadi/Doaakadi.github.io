@@ -2322,6 +2322,56 @@ html.gxon,html.gxon body{overflow:hidden!important}
 .gx-gc button{font:700 13px sans-serif;letter-spacing:0;border:0;border-radius:9px;padding:7px 11px;background:#ffcf4a;color:#3a2300;cursor:pointer}
 .gx-ok{height:42px;padding:0 32px;border:0;border-radius:99px;background:linear-gradient(135deg,#ffd35c,#f5a000);color:#3a2300;font:800 15px inherit;font-family:inherit;cursor:pointer;box-shadow:0 10px 26px -10px rgba(245,160,0,.8)}
 </style>
+<style id="og-css">
+.dk-pc--og .dk-pc__slot{gap:10px}
+.og-list{display:flex;flex-direction:column;gap:7px;max-height:min(240px,34vh);overflow:auto;overscroll-behavior:contain;padding:2px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.og-list.tall{max-height:min(330px,46vh)}
+.og-u{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 10px;border-radius:14px;border:1px solid rgba(245,236,220,.18);background:rgb(20 3 9 / .4);color:#f5ecdc;font:inherit;text-align:right;cursor:pointer;transition:background .15s,border-color .15s}
+.og-u:active{transform:scale(.98)}
+@media (hover:hover){.og-u:hover{background:rgb(20 3 9 / .6);border-color:rgba(245,236,220,.4)}}
+.og-av{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(245,236,220,.14);font-weight:800;font-size:16px}
+.og-av.on::after{content:"";position:absolute;inset-inline-end:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#3ddc84;border:2px solid #2a0a14}
+.og-ui{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}
+.og-ui b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og-ui small{font-size:11.5px;color:rgba(245,236,220,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+.og-chips{display:flex;gap:7px;flex-wrap:wrap}
+.og-chips button{flex:1;min-height:36px;padding:0 10px;border-radius:99px;border:1px solid rgba(245,236,220,.22);background:rgb(20 3 9 / .35);color:#f5ecdc;font:600 12.5px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.og-chips button.on{background:#f5ecdc;color:#2a0a14;border-color:#f5ecdc}
+.og-fz,.og-none{font-size:12.5px;color:rgba(245,236,220,.7);text-align:center;padding:6px}
+.og-types{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.og-types button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:62px;padding:8px 4px;border-radius:14px;border:1px solid rgba(245,236,220,.2);background:rgb(20 3 9 / .4);color:#f5ecdc;font:700 13px inherit;font-family:inherit;cursor:pointer}
+.og-types button span{font-size:19px;line-height:1}
+.og-types button.on{background:linear-gradient(135deg,#c42a52,#7b1431);border-color:rgba(245,236,220,.5)}
+.dk-pc .dk-fld select{display:block;width:100%;box-sizing:border-box;min-height:50px;padding:0 13px;border-radius:14px;border:1px solid rgba(245,236,220,.22);background:rgb(20 3 9 / .46);color:#f5ecdc;font:inherit;font-size:16px}
+.dk-pc .dk-fld select option{color:#222}
+.og-pct{display:flex;align-items:center;gap:10px}
+.og-pct input[type=range]{flex:1;min-height:0!important;padding:0!important;accent-color:#e23c8a}
+.dk-pc .og-pct input[type=number]{width:74px;flex:none;text-align:center}
+.og-cm{min-height:20px;font-size:13px;font-weight:700;text-align:center;color:rgba(245,236,220,.6)}
+.og-cm.ok{color:#8ff0b6}.og-cm.no{color:#ffb4b4}
+.og-sum{display:flex;flex-direction:column;border-radius:14px;background:rgb(20 3 9 / .42);border:1px solid rgba(245,236,220,.16);overflow:hidden}
+.og-sum div{display:flex;justify-content:space-between;gap:12px;padding:11px 13px;border-bottom:1px solid rgba(245,236,220,.1);font-size:13.5px}
+.og-sum div:last-child{border:0}
+.og-sum span{color:rgba(245,236,220,.62);flex:none}.og-sum b{text-align:left;min-width:0;overflow-wrap:anywhere}
+.og-warn,.og-done{margin:0;text-align:center;font-size:12.5px;line-height:1.6;color:rgba(245,236,220,.7)}
+.og-done{font-size:14px;color:#f5ecdc}
+.og-lg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgb(20 3 9 / .4);border:1px solid rgba(245,236,220,.14)}
+.og-lg div{display:flex;flex-direction:column;gap:2px;min-width:0}.og-lg b{font-size:13.5px}.og-lg small{font-size:11.5px;color:rgba(245,236,220,.6)}
+.og-lg em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(245,236,220,.14)}
+.og-lg em.a{background:rgba(61,220,132,.2);color:#b6f5d0}.og-lg em.u{background:rgba(245,197,24,.2);color:#ffe08a}
+html.dkd .og-u,html.dkd .og-types button,html.dkd .og-chips button,html.dkd .og-lg{color:rgb(23,17,13);border-color:rgba(23,17,13,.2);background:rgba(244,238,228,.55)}
+html.dkd .og-ui small,html.dkd .og-fz,html.dkd .og-none,html.dkd .og-warn,html.dkd .og-lg small,html.dkd .og-sum span,html.dkd .og-cm{color:rgba(23,17,13,.66)}
+html.dkd .og-av{background:rgba(23,17,13,.1)}html.dkd .og-av.on::after{border-color:rgb(244,238,228)}
+html.dkd .og-chips button.on{background:rgb(23,17,13);color:rgb(244,238,228);border-color:rgb(23,17,13)}
+html.dkd .og-types button.on{background:linear-gradient(135deg,rgb(196,38,78),rgb(150,25,60));color:#fff;border-color:rgba(23,17,13,.3)}
+html.dkd .dk-pc .dk-fld select{background:rgba(244,238,228,.6);color:rgb(23,17,13);border-color:rgba(23,17,13,.22)}
+html.dkd .og-sum{background:rgba(244,238,228,.5);border-color:rgba(23,17,13,.18);color:rgb(23,17,13)}
+html.dkd .og-sum div{border-color:rgba(23,17,13,.1)}
+html.dkd .og-done{color:rgb(23,17,13)}
+html.dkd .og-cm.ok{color:#0c7a3e}html.dkd .og-cm.no{color:#b3261e}
+html.dkd .og-lg em{background:rgba(23,17,13,.1)}html.dkd .og-lg em.a{background:rgba(12,122,62,.16);color:#0c6a37}html.dkd .og-lg em.u{background:rgba(176,124,24,.2);color:#7a5200}
+html.dkd .og-chips button.on{color:rgb(244,238,228)}
+</style>
 </head>
 <body>
 
@@ -2342,7 +2392,7 @@ html.gxon,html.gxon body{overflow:hidden!important}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="where" id="where" aria-hidden="true"><b></b><span></span></div>
 
-<div class="ver" aria-hidden="true">V.205</div>
+<div class="ver" aria-hidden="true">V.206</div>
 
 <nav class="dots-nav" id="dotsNav" aria-label="Sections"></nav>
 
@@ -7329,6 +7379,135 @@ DKB.live = function (cv, o) {
     if ($("#amsgs")) $("#amsgs").addEventListener("click", function () { openMyChat(viewProfile); });
     dots(unreadNow());
   }
+
+  /* ===== owner: give a gift (inside the owner's own profile → Gifts, on the 3D card) ===== */
+  var OG_CAT = [{"id":"pf1","ar":"بيور إيكلا"},{"id":"pf2","ar":"إمبر باشن"},{"id":"pf3","ar":"راديانت باور"},{"id":"pf4","ar":"ديفاين جريس"},{"id":"pf5","ar":"جولدن فيل"},{"id":"pf6","ar":"أنتيمد سبيريت"},{"id":"pf7","ar":"إنفينيت هورايزن"},{"id":"pf8","ar":"أزور بريز"},{"id":"pf9","ar":"بيلا فييستا"},{"id":"pf10","ar":"رويال عود"},{"id":"fw1","ar":"فواحة خشبية"},{"id":"fw2","ar":"فواحة سيارة"},{"id":"fw3","ar":"معطر مفارش"},{"id":"hr1","ar":"معطر الشعر"},{"id":"hr2","ar":"قطارة"},{"id":"oi1","ar":"عطر زيتي"}], OG_VARS = {"pf1": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf2": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf3": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf4": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf5": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf6": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf7": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf8": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf9": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "pf10": ["30", "50", "100", "t5", "t10", "e30", "e50", "e100"], "fw1": ["50", "100"], "fw2": ["10", "15"], "fw3": ["300", "500"], "hr1": ["30"], "hr2": ["30"], "oi1": ["3", "5", "30"]};
+  function ogAr(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  function ogVLab(k, id) { var a = ogAr(k.replace(/\D/g, "")); if (k[0] === "t" && id.indexOf("pf") === 0) return "تستر " + a + " مل"; if (k[0] === "e" && id.indexOf("pf") === 0) return "اقتصادي " + a + " مل"; return a + " مل"; }
+  function ogName(id) { var c = OG_CAT.filter(function (x) { return x.id === id; })[0]; return c ? c.ar : id; }
+  function ogText(t, pid, sz, pct, code) { if (t === "perfume") return "عطر مجاني: " + ogName(pid) + " " + ogVLab(sz, pid); if (t === "discount") return "خصم " + ogAr(pct) + "٪ على العطر القادم"; return "كود خصم " + ogAr(pct) + "٪ (" + code + ")"; }
+  function ogAgo(iso) { if (!iso) return "لم يظهر بعد"; var m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)); if (m < 1) return "الآن"; if (m < 60) return "قبل " + ogAr(m) + " د"; var h = Math.round(m / 60); if (h < 24) return "قبل " + ogAr(h) + " س"; return "قبل " + ogAr(Math.round(h / 24)) + " يوم"; }
+  function ogNorm(x) { return String(x || "").toLowerCase().replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي"); }
+  function ogWords(x) { return ogNorm(x).split(/[^a-z0-9\u0621-\u064A]+/).filter(Boolean); }
+  function ogLev(a, b) { var m = a.length, n = b.length, d = [], i, j; for (i = 0; i <= m; i++) d[i] = [i]; for (j = 1; j <= n; j++) d[0][j] = j; for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+  function ogHit(u, q, fuzzy) {
+    if (!fuzzy) return ogNorm((u.name || "") + " " + (u.email || "") + " " + (u.phone || "")).indexOf(ogNorm(q)) > -1;
+    var uw = ogWords((u.name || "") + " " + String(u.email || "").split("@")[0]), qw = ogWords(q); if (!qw.length) return true;
+    return qw.every(function (w) { return uw.some(function (x) { return w.length >= 3 && x.length >= 3 && (x.slice(0, 3) === w.slice(0, 3) || ogLev(x, w) <= 2); }); });
+  }
+  function viewOwnerGifts() {
+    setBack(viewProfile); ov.classList.add("pcmode"); killCard();
+    ab.innerHTML = '<div id="dkpc"></div>';
+    pcard = DKProfileCard.create({ name: "إرسال هدية", title: "اختر المستخدم ثم الهدية", art: { html: "🎁" }, holo: .4, glare: .5, tiltStrength: 8, parallax: 6, radius: 16, cls: "dk-pc--form dk-pc--og" });
+    $("#dkpc", ab).appendChild(pcard.el); corners(pcard);
+    var mine = pcard, slot = pcard.slot;
+    var S = { step: "pick", users: [], log: [], fil: "all", q: "", fuzzy: false, sel: null, type: "perfume", pid: "", sz: "", pct: 20, code: "", cpct: null, note: "", err: "", load: true, fail: false, sent: false, tm: 0, busy: false };
+    function live() { return pcard === mine && slot.isConnected; }
+    function filtered() {
+      var q = S.q.trim(), base = S.users.filter(function (u) { if (S.fil === "on" && !u.online) return false; if (S.fil === "one" && u.login_count !== 1) return false; return true; });
+      S.fuzzy = false; if (!q) return base;
+      var r = base.filter(function (u) { return ogHit(u, q, false); }); if (r.length) return r;
+      r = base.filter(function (u) { return ogHit(u, q, true); }); S.fuzzy = r.length > 0; return r;
+    }
+    function valid() { if (!S.sel) return false; if (S.type === "perfume") return !!(S.pid && S.sz); if (S.type === "discount") return S.pct >= 1 && S.pct <= 100; return S.cpct != null; }
+    function setHead(t, s) { var n = pcard.el.querySelector(".dk-pc__name"), tt = pcard.el.querySelector(".dk-pc__title"); if (n) n.textContent = t; if (tt) tt.textContent = s; }
+    function userRow(u) {
+      var nm = u.name || u.email || "";
+      return '<button type="button" class="og-u' + (S.sel && S.sel.id === u.id ? ' on' : '') + '" data-u="' + esc(u.id) + '"><span class="og-av' + (u.online ? ' on' : '') + '">' + esc(nm.charAt(0).toUpperCase()) + '</span><span class="og-ui"><b>' + esc(nm) + '</b><small>' + esc((u.name ? (u.email || "") + " · " : "") + (u.phone ? u.phone + " · " : "")) + (u.online ? "متصل الآن" : "آخر ظهور " + ogAgo(u.last_seen)) + '</small></span></button>';
+    }
+    function draw() {
+      if (!live()) return;
+      var st = document.activeElement, keep = st && st.id && slot.contains(st) ? [st.id, st.selectionStart] : null, h = "";
+      if (S.step === "pick") {
+        setHead("إرسال هدية", "اختر المستخدم ثم الهدية");
+        if (S.load) h = '<div class="odots"><i></i><i></i><i></i></div>';
+        else if (S.fail) h = '<div class="dk-gempty"><span>تعذر التحميل — شغّل supabase_gifts2.sql مرة واحدة في Supabase.</span></div>';
+        else {
+          var on = S.users.filter(function (u) { return u.online; }).length, one = S.users.filter(function (u) { return u.login_count === 1; }).length;
+          var rows = filtered().map(userRow).join("") || '<div class="og-none">لا يوجد مستخدمون</div>';
+          h = '<label class="dk-fld"><span>بحث بالاسم أو الإيميل أو الهاتف</span><input id="ogQ" type="search" autocomplete="off" value="' + esc(S.q) + '" placeholder="مثلاً: منى"></label>' +
+            '<div class="og-chips"><button type="button" data-f="all" class="' + (S.fil === "all" ? "on" : "") + '">الكل ' + ogAr(S.users.length) + '</button><button type="button" data-f="on" class="' + (S.fil === "on" ? "on" : "") + '">متصل ' + ogAr(on) + '</button><button type="button" data-f="one" class="' + (S.fil === "one" ? "on" : "") + '">جديد ' + ogAr(one) + '</button></div>' +
+            (S.fuzzy ? '<div class="og-fz">تصحيح تلقائي: أقرب الأسماء لـ «' + esc(S.q) + '»</div>' : '') +
+            '<div class="og-list">' + rows + '</div>' +
+            '<button class="dk-pcb ghost" type="button" id="ogLogBtn">آخر الهدايا المرسلة</button>';
+        }
+        h += '<button class="dk-pcb" type="button" id="ogBack">رجوع</button>';
+      } else if (S.step === "log") {
+        setHead("الهدايا المرسلة", "آخر ٤٠ هدية");
+        h = '<div class="og-list tall">' + (S.log.map(function (g) {
+          var chip = g.used ? '<em class="u">استُخدمت</em>' : g.accepted_at ? '<em class="a">قُبلت</em>' : '<em class="n">لم تُفتح</em>';
+          return '<div class="og-lg"><div><b>' + esc(g.kind ? ogText(g.kind, g.pid, g.sz, g.pct, g.code) : (g.title || "هدية")) + '</b><small>' + ogAgo(g.created_at) + '</small></div>' + chip + '</div>';
+        }).join("") || '<div class="og-none">لم ترسل أي هدية بعد</div>') + '</div><button class="dk-pcb" type="button" id="ogToPick">رجوع</button>';
+      } else if (S.step === "gift") {
+        var nm = S.sel.name || S.sel.email;
+        setHead(nm, S.sel.email || "");
+        var opts = OG_CAT.filter(function (c) { return OG_VARS[c.id]; }).map(function (c) { return '<option value="' + c.id + '"' + (S.pid === c.id ? ' selected' : '') + '>' + esc(c.ar) + '</option>'; }).join("");
+        var szs = (OG_VARS[S.pid] || []).map(function (k) { return '<option value="' + k + '"' + (S.sz === k ? ' selected' : '') + '>' + esc(ogVLab(k, S.pid)) + '</option>'; }).join("");
+        var form = S.type === "perfume" ? '<label class="dk-fld"><span>العطر</span><select id="ogPid"><option value="">اختر المنتج…</option>' + opts + '</select></label><label class="dk-fld"><span>الحجم</span><select id="ogSz"' + (S.pid ? '' : ' disabled') + '><option value="">اختر الحجم…</option>' + szs + '</select></label>'
+          : S.type === "discount" ? '<label class="dk-fld"><span>نسبة الخصم على عطره القادم</span><div class="og-pct"><input type="range" id="ogPr" min="1" max="100" value="' + S.pct + '"><input type="number" id="ogPn" min="1" max="100" inputmode="numeric" value="' + S.pct + '"></div></label><div class="og-chips q">' + [10, 20, 30, 50, 70, 100].map(function (v) { return '<button type="button" data-q="' + v + '" class="' + (S.pct === v ? "on" : "") + '">' + ogAr(v) + '٪</button>'; }).join("") + '</div>'
+          : '<label class="dk-fld"><span>الكود</span><input type="text" id="ogCd" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(S.code) + '" placeholder="اكتب الكود" style="direction:ltr;text-transform:uppercase;letter-spacing:.08em"></label><div class="og-cm' + (S.cpct != null ? ' ok' : (S.code ? ' no' : '')) + '" id="ogCm">' + (S.cpct != null ? '✓ كود صحيح — خصم ' + ogAr(S.cpct) + '٪' : (S.code ? 'الكود غير موجود' : '')) + '</div>';
+        h = '<div class="og-types">' + [["perfume", "🎁", "عطر مجاني"], ["discount", "％", "خصم"], ["code", "🏷️", "كود"]].map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (S.type === t[0] ? "on" : "") + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join("") + '</div>' + form +
+          '<label class="dk-fld"><span>رسالة مع الهدية (اختياري)</span><input type="text" id="ogNo" maxlength="120" value="' + esc(S.note) + '" placeholder="مثلاً: شكراً لثقتك"></label>' +
+          '<button class="dk-pcb main" type="button" id="ogGo"' + (valid() ? '' : ' disabled') + '>متابعة</button><button class="dk-pcb" type="button" id="ogToPick">تغيير المستخدم</button>';
+      } else if (S.step === "confirm") {
+        setHead("تأكيد الإرسال", "راجع التفاصيل قبل الإرسال");
+        var det = S.type === "perfume" ? ogName(S.pid) + " — " + ogVLab(S.sz, S.pid) : S.type === "discount" ? ogAr(S.pct) + "٪ على العطر القادم" : S.code.trim().toUpperCase() + " (" + ogAr(S.cpct) + "٪)";
+        h = '<div class="og-sum"><div><span>إلى</span><b>' + esc(S.sel.name ? S.sel.name + " · " + (S.sel.email || "") : (S.sel.email || "")) + '</b></div><div><span>الهدية</span><b>' + (S.type === "perfume" ? "عطر مجاني" : S.type === "discount" ? "خصم على العطر القادم" : "كود خصم") + '</b></div><div><span>التفاصيل</span><b>' + esc(det) + '</b></div>' + (S.note ? '<div><span>الرسالة</span><b>' + esc(S.note) + '</b></div>' : '') + '</div>' +
+          '<div class="amsg" id="ogMsg">' + esc(S.err) + '</div><p class="og-warn">لا يمكن التراجع بعد الإرسال.</p>' +
+          '<button class="dk-pcb main" type="button" id="ogYes"' + (S.busy ? ' disabled' : '') + '>تأكيد الإرسال</button><button class="dk-pcb" type="button" id="ogToGift">رجوع</button>';
+      } else if (S.step === "done") {
+        setHead("تم الإرسال ✓", S.sel.name || S.sel.email || "");
+        h = '<p class="og-done">وصلت الهدية إلى حسابه. تظهر له في «الهدايا» وعندما يضغط «تأكيد» تُفتح له العلبة.</p><button class="dk-pcb main" type="button" id="ogAgain">إرسال هدية أخرى</button><button class="dk-pcb" type="button" id="ogBack">رجوع</button>';
+      }
+      slot.innerHTML = h;
+      if (keep) { var e = document.getElementById(keep[0]); if (e) { e.focus(); try { e.setSelectionRange(keep[1], keep[1]); } catch (x) {} } }
+    }
+    function load() {
+      S.load = true; S.fail = false;
+      Promise.all([rest("rpc/owner_users", { method: "POST", body: {} }), rest("user_gifts?select=*&order=created_at.desc&limit=40")]).then(function (r) { S.users = r[0] || []; S.log = r[1] || []; S.load = false; draw(); }, function () { S.load = false; S.fail = true; draw(); });
+    }
+    function checkCode() {
+      clearTimeout(S.tm); S.cpct = null; var c = S.code.trim(); if (!c) return;
+      S.tm = setTimeout(function () {
+        rest("rpc/owner_code_info", { method: "POST", body: { p_code: c } }).then(function (p) {
+          if (!live() || c !== S.code.trim()) return; S.cpct = (typeof p === "number" && p > 0) ? p : null;
+          var m = $("#ogCm", slot), b = $("#ogGo", slot); if (m) { m.className = "og-cm " + (S.cpct != null ? "ok" : "no"); m.textContent = S.cpct != null ? "✓ كود صحيح — خصم " + ogAr(S.cpct) + "٪" : "الكود غير موجود"; } if (b) b.disabled = !valid();
+        }, function () {});
+      }, 350);
+    }
+    function send() {
+      if (S.busy) return; S.busy = true; S.err = ""; draw();
+      var body = { p_user: S.sel.id, p_kind: S.type, p_pid: S.type === "perfume" ? S.pid : null, p_sz: S.type === "perfume" ? S.sz : null, p_pct: S.type === "discount" ? S.pct : null, p_code: S.type === "code" ? S.code.trim() : null, p_title: ogText(S.type, S.pid, S.sz, S.type === "discount" ? S.pct : S.cpct, S.code.trim().toUpperCase()), p_note: S.note.trim() || null };
+      rest("rpc/owner_give_gift", { method: "POST", body: body }).then(function () {
+        S.busy = false; if (!live()) return; S.note = ""; S.code = ""; S.cpct = null; S.step = "done"; draw();
+        rest("user_gifts?select=*&order=created_at.desc&limit=40").then(function (g) { S.log = g || []; }, function () {});
+      }, function () { S.busy = false; if (!live()) return; S.err = "تعذّر الإرسال. تأكد أنك شغّلت supabase_gifts2.sql وأن الكود صحيح."; draw(); });
+    }
+    slot.addEventListener("click", function (e) {
+      var t = e.target.closest("button"); if (!t) return;
+      if (t.dataset.u) { S.sel = S.users.filter(function (x) { return x.id === t.dataset.u; })[0] || null; if (S.sel) { S.step = "gift"; draw(); } return; }
+      if (t.dataset.f) { S.fil = t.dataset.f; draw(); return; }
+      if (t.dataset.t) { S.type = t.dataset.t; draw(); return; }
+      if (t.dataset.q) { S.pct = +t.dataset.q; draw(); return; }
+      if (t.id === "ogBack") { viewProfile(); return; }
+      if (t.id === "ogLogBtn") { S.step = "log"; draw(); return; }
+      if (t.id === "ogToPick") { S.step = "pick"; draw(); return; }
+      if (t.id === "ogToGift") { S.step = "gift"; draw(); return; }
+      if (t.id === "ogAgain") { S.step = "pick"; S.sel = null; load(); draw(); return; }
+      if (t.id === "ogGo" && valid()) { S.step = "confirm"; S.err = ""; draw(); return; }
+      if (t.id === "ogYes") send();
+    });
+    slot.addEventListener("input", function (e) {
+      var i = e.target, b;
+      if (i.id === "ogQ") { S.q = i.value; draw(); }
+      else if (i.id === "ogPr" || i.id === "ogPn") { S.pct = Math.max(1, Math.min(100, Math.round(+i.value || 1))); var r = $("#ogPr", slot), n = $("#ogPn", slot); if (r && i.id !== "ogPr") r.value = S.pct; if (n && i.id !== "ogPn") n.value = S.pct; slot.querySelectorAll("[data-q]").forEach(function (x) { x.classList.toggle("on", +x.dataset.q === S.pct); }); }
+      else if (i.id === "ogCd") { S.code = i.value; S.cpct = null; b = $("#ogGo", slot); if (b) b.disabled = true; var m = $("#ogCm", slot); if (m) { m.className = "og-cm"; m.textContent = ""; } checkCode(); }
+      else if (i.id === "ogNo") { S.note = i.value; }
+      else if (i.id === "ogPid") { S.pid = i.value; S.sz = (OG_VARS[S.pid] || []).length === 1 ? OG_VARS[S.pid][0] : ""; draw(); }
+      else if (i.id === "ogSz") { S.sz = i.value; b = $("#ogGo", slot); if (b) b.disabled = !valid(); }
+    });
+    draw(); load();
+  }
   /* the Gifts card: same ProfileCard, listing the gifts the owner has given to this customer (table user_gifts, see supabase_gifts.sql) */
   function giftDate(iso) { try { return new Date(iso).toLocaleDateString(root.lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (x) { return ""; } }
   function copyCode(code, btn) {
@@ -7337,6 +7516,7 @@ DKB.live = function (cv, o) {
     try { navigator.clipboard.writeText(code).then(done, fallback); } catch (x) { fallback(); }
   }
   function viewGifts() {
+    if (P && P.is_owner) { viewOwnerGifts(); return; }
     setBack(viewProfile); ov.classList.add("pcmode"); killCard();
     ab.innerHTML = '<div id="dkpc"></div>';
     pcard = DKProfileCard.create({ name: L("gt"), title: L("gfrom"), art: { html: "🎁" }, holo: .4, glare: .5, tiltStrength: 12, parallax: 8, radius: 16 });
